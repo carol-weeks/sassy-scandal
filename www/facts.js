@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: the facts and questions for the word and trivia games. All written for this app.
+// Sassy Scandal: the facts and questions for the word and trivia games. All written for this app.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
 // ---- Break Up the Clique: theme | four groups, each with its name and four words.

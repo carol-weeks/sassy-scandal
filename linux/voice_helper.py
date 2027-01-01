@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Sassy Searches: the voices on Linux.
+# Sassy Scandal: the voices on Linux.
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
 #
 # Two Piper voices, on this computer, no internet: Kristin (a woman) and Joe (a man).
@@ -91,7 +91,7 @@ def main():
     if sys.argv[1] == "--check":
         engine = Piper(sys.argv[2], sys.argv[3])
         for who in WHO:
-            assert len(engine.make(who, 100, "Hello! Welcome to Sassy Searches.")) > 30000, who
+            assert len(engine.make(who, 100, "Hello! Welcome to Sassy Scandal.")) > 30000, who
         print("voices ok")
         return
     folder = sys.argv[1]

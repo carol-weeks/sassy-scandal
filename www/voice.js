@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: the voices. Words and letters wait in one line and are played one after another.
+// Sassy Scandal: the voices. Words and letters wait in one line and are played one after another.
 // Letters are recordings (www/letters), so they come at once. Words are cut into short pieces here; on
 // Windows and Android the app around this page makes each piece with Piper (AppNative.make). In a plain
 // web browser the voice of the device says the words. The Linux app uses only pieces() and VOICES.

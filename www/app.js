@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches for phones (Android), Windows and web browsers (iPhone too).
+// Sassy Scandal for phones (Android), Windows and web browsers (iPhone too).
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // The puzzles, pages, sounds and letters are the same files the Linux app uses.
 "use strict";
-const NAME = "Sassy Searches";
+const NAME = "Sassy Scandal";
 const $ = id => document.getElementById(id);
 const native = window.AppNative || null;
 const PIPER = !!(native && native.make);      // Windows and Android make Piper voices; a web page uses the device's voice
 SassyVoice.setup(native);
-const KEY = "sassysearches";
+const KEY = "sassyscandal";
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.users) return v; } catch (e) { /* none yet */ } return { last: null, users: {} }; }
 const P = load();
 function persist() { if (!user) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { say("Could not save. The storage for this app may be full.", true); } }

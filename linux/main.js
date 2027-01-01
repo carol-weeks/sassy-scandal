@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Sassy Scandal for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // 2,400 word searches for blind and sighted players. The puzzles, pages, sounds and letters are
 // shared with the phone, Windows and web app (in ../www).
 imports.gi.versions.Gtk = "3.0";
@@ -10,19 +10,19 @@ const System = imports.system;
 let Gst = null;
 try { imports.gi.versions.Gst = "1.0"; Gst = imports.gi.Gst; Gst.init(null); } catch (e) { Gst = null; }
 
-const APP_ID = "org.sona.SassySearches";
-const NAME = "Sassy Searches";
+const APP_ID = "org.sona.SassyScandal";
+const NAME = "Sassy Scandal";
 const HERE = GLib.path_get_dirname(System.programPath || System.programInvocationName);
-const WWW = GLib.getenv("SASSY_SEARCHES_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
-const SILENT = !!GLib.getenv("SASSY_SEARCHES_SILENT");   // tests: no speech, no sound
-const FAKE_SINK = !!GLib.getenv("SASSY_SEARCHES_FAKE_SINK");   // tests: the voices are made and played, but not to the speakers
+const WWW = GLib.getenv("SASSY_SCANDAL_WWW") || GLib.build_filenamev([HERE, "..", "www"]);
+const SILENT = !!GLib.getenv("SASSY_SCANDAL_SILENT");   // tests: no speech, no sound
+const FAKE_SINK = !!GLib.getenv("SASSY_SCANDAL_FAKE_SINK");   // tests: the voices are made and played, but not to the speakers
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
 const FILES = ["words.js", "engine.js", "pages.js", "facts.js", "games.js", "sounds.js", "voice.js"];
 const NS = (0, eval)(FILES.map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
   "\n;({ VERSION, LEVELS, THEMES, PAGES, WELCOME, HELP_KEYS, newSave, fixSave, Game, sayText, resultSpec, WordGame, WORD_GAMES, gameResult, totalStars, plural, SK, SassyVoice })");
 
 // ---- Settings and players ---------------------------------------------------------------
-const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "sassy-searches"]);
+const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "sassy-scandal"]);
 const PROFILES = GLib.build_filenamev([CONFIG_DIR, "profiles.json"]);
 const DEFAULTS = { speech: true, speakMenus: null, voice: "kristin", rate: 165, sounds: true, effectsVolume: 80, music: true, musicVolume: 25,
   sass: true, places: false, large: false, contrast: false };
@@ -48,7 +48,7 @@ class Speaker {
     this.settings = settings; this.id = 0; this.queue = []; this.now = null; this.said = []; this.failed = 0; this.kind = "";
     if ((SILENT && !FAKE_SINK) || !Gst) return;
     try {
-      this.dir = GLib.dir_make_tmp("sassy-searches-XXXXXX");
+      this.dir = GLib.dir_make_tmp("sassy-scandal-XXXXXX");
       let argv = ["python3", GLib.build_filenamev([HERE, "voice_helper.py"]), this.dir];
       try { const c = {}; readText(GLib.build_filenamev([HERE, "natural_voices.cfg"])).split("\n").forEach(l => { const i = l.indexOf("="); if (i > 0) c[l.slice(0, i)] = l.slice(i + 1); }); if (c.helper) argv = [c.helper, this.dir, c.kristin, c.joe]; } catch (e) { /* no Piper here: eSpeak talks */ }
       this.proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE);
@@ -89,7 +89,7 @@ class Speaker {
 class Audio {
   constructor(settings) {
     this.settings = settings; this.players = []; this.count = 0; this.musicBin = null; this.song = null; this.wait = 0;
-    this.dir = GLib.build_filenamev([GLib.get_user_cache_dir(), "sassy-searches", "sounds-" + NS.VERSION]);
+    this.dir = GLib.build_filenamev([GLib.get_user_cache_dir(), "sassy-scandal", "sounds-" + NS.VERSION]);
     this.ok = Gst !== null && Gst.ElementFactory.find("playbin") !== null;
     if (this.ok) { if (SILENT) this.ok = false; try { this.maker = Gio.Subprocess.new(["gjs", GLib.build_filenamev([HERE, "makesounds.js"]), this.dir, WWW], Gio.SubprocessFlags.NONE); } catch (e) { this.maker = null; } }
   }
@@ -500,7 +500,7 @@ class Win {
 
 // A check for tests, on a hidden screen: open every kind of page, play puzzles, then quit.
 function selfTest(w) {
-  const fail = m => { printerr("SELFTEST FAIL " + m); System.exit(3); }, part = GLib.getenv("SASSY_SEARCHES_SELFTEST"), shots = GLib.getenv("SASSY_SEARCHES_SHOTS");
+  const fail = m => { printerr("SELFTEST FAIL " + m); System.exit(3); }, part = GLib.getenv("SASSY_SCANDAL_SELFTEST"), shots = GLib.getenv("SASSY_SCANDAL_SHOTS");
   const settle = () => { while (Gtk.events_pending()) Gtk.main_iteration(); }; let n = 0;
   const shot = name => { if (!shots) return; for (let i = 0; i < 12; i++) { settle(); GLib.usleep(25000); } const d = w.win.get_window(); Gdk.pixbuf_get_from_window(d, 0, 0, d.get_width(), d.get_height()).savev(shots + "/" + name + ".png", "png", [], []); };
   const focusName = () => Atk.Object.prototype.get_name.call(w.win.get_focus().get_accessible());
@@ -574,7 +574,7 @@ let main = null;
 app.connect("activate", () => {
   if (main) { main.win.present(); return; }
   main = new Win(app);
-  if (GLib.getenv("SASSY_SEARCHES_VOICETEST")) voiceTest(main);
-  if (GLib.getenv("SASSY_SEARCHES_SELFTEST")) GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => { selfTest(main); return false; });
+  if (GLib.getenv("SASSY_SCANDAL_VOICETEST")) voiceTest(main);
+  if (GLib.getenv("SASSY_SCANDAL_SELFTEST")) GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => { selfTest(main); return false; });
 });
 app.run([System.programInvocationName].concat(ARGV));

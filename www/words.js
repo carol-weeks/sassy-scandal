@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: 2,400 themes, a different one for every puzzle. Each line is: theme | words.
+// Sassy Scandal: 2,400 themes, a different one for every puzzle. Each line is: theme | words.
 // The first 100 have a sassy title too, and are for 100 of the challenging puzzles.
 // Every puzzle is built from these lists, always the same way, so puzzle 12 is the same puzzle on
 // every device. Changing a list changes its puzzles: tests/test_puzzles.js notices.

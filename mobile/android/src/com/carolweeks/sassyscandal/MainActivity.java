@@ -1,10 +1,10 @@
 /*
- * Sassy Searches for Android. Shows the screens (assets/www) in a WebView, and makes the
+ * Sassy Scandal for Android. Shows the screens (assets/www) in a WebView, and makes the
  * Piper voices on the phone itself with sherpa-onnx. Never uses the internet.
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * Copyright (C) 2026 Carol and Josh (jhdrummer3).
  */
-package com.carolweeks.sassysearches;
+package com.carolweeks.sassyscandal;
 
 import android.app.Activity;
 import android.content.Context;
@@ -41,9 +41,9 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     // The app is served from this made-up https address so it can save progress
     // (localStorage) like a normal web page.
-    private static final String HOST = "appassets.sassysearches.local";
+    private static final String HOST = "appassets.sassyscandal.local";
     private static final String START = "https://" + HOST + "/www/index.html";
-    private static final String TAG = "SassySearches";
+    private static final String TAG = "SassyScandal";
 
     private WebView web;
     private File sounds;

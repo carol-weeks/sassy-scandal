@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Sassy Searches Linux installer. Download it from the GitHub release page, then run:
-#   bash SassySearches-Linux-Installer.sh
-# It downloads the newest Sassy Searches for Linux and installs it for you, with a menu entry.
+# Sassy Scandal Linux installer. Download it from the GitHub release page, then run:
+#   bash SassyScandal-Linux-Installer.sh
+# It downloads the newest Sassy Scandal for Linux and installs it for you, with a menu entry.
 # It works on Arch, Debian, Ubuntu, Fedora and NixOS (Sona), and asks for your password with sudo
 # only if something the app needs is missing (it says what it installs first).
 # The same installer serves every app of Josh and Carol; it looks at what it downloaded and installs
 # it the right way: with Nix on Sona and NixOS, with the app's own install script, as a ready-made
 # program, as a GJS (GTK) app, or as a Python GTK app.
 set -euo pipefail
-APP=sassy-searches
-NAME="Sassy Searches"
-REPOS="sona-groop/sassy-searches carol-weeks/sassy-searches jhdrummer3/sassy-searches"
+APP=sassy-scandal
+NAME="Sassy Scandal"
+REPOS="sona-groop/sassy-scandal carol-weeks/sassy-scandal jhdrummer3/sassy-scandal"
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 BIN=$HOME/.local/bin
 say() { printf '%s\n' "$*"; }

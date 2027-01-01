@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: nine word and trivia games, with 800 puzzles on each level. No clock in any of them, and a little fact after every answer.
+// Sassy Scandal: nine word and trivia games, with 800 puzzles on each level. No clock in any of them, and a little fact after every answer.
 // Like the puzzles, they only give back events ({ sound, say }); both apps draw prompt, lines and buttons.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";

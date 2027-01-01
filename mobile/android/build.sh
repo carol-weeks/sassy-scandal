@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Build Sassy Searches for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
-# Makes build/SassySearches.apk with the app from ../www, signed with release.keystore.
+# Build Sassy Scandal for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
+# Makes build/SassyScandal.apk with the app from ../www, signed with release.keystore.
 # Keep release.keystore and its password file safe (they are not in git):
 # phones only accept updates signed with the same key.
 set -euo pipefail
 cd "$(dirname "$0")"
 BT=$ANDROID_HOME/build-tools/35.0.0
 JAR=$ANDROID_HOME/platforms/android-35/android.jar
-VERSION_CODE=${VERSION_CODE:-6}
-VERSION_NAME=${VERSION_NAME:-1.5.0}
+VERSION_CODE=${VERSION_CODE:-7}
+VERSION_NAME=${VERSION_NAME:-1.6.0}
 :
 rm -rf build && mkdir -p build/gen build/classes build/dex build/assets build/lib
 cp -rL ../../www build/assets/www
@@ -37,9 +37,9 @@ if [ ! -f release.keystore ]; then
   chmod 600 release.keystore.password
   keytool -genkeypair -keystore release.keystore -storepass "$PASS" -keypass "$PASS" \
     -alias sassysearches -keyalg RSA -keysize 3072 -validity 10000 \
-    -dname "CN=Sassy Searches" >/dev/null 2>&1
+    -dname "CN=Sassy Scandal" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks release.keystore --ks-key-alias sassysearches \
-  --ks-pass file:release.keystore.password --out build/SassySearches.apk build/aligned.apk
-"$BT/apksigner" verify build/SassySearches.apk
-echo "Built build/SassySearches.apk"
+  --ks-pass file:release.keystore.password --out build/SassyScandal.apk build/aligned.apk
+"$BT/apksigner" verify build/SassyScandal.apk
+echo "Built build/SassyScandal.apk"

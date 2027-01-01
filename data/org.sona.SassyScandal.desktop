@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Sassy Searches
+Name=Sassy Scandal
 Comment=Word searches with attitude: 2,400 word searches, from easy to medium to challenging, and nine word and trivia games. For blind and sighted players.
-Exec=sassy-searches
-Icon=org.sona.SassySearches
+Exec=sassy-scandal
+Icon=org.sona.SassyScandal
 Terminal=false
 Categories=Game;LogicGame;
 Keywords=word search;trivia;words;puzzle;letters;find;accessible;blind;

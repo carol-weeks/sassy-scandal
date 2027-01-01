@@ -1,4 +1,4 @@
-# Sassy Searches
+# Sassy Scandal
 
 Word searches with attitude, for blind and sighted players.
 
@@ -20,10 +20,10 @@ Word searches with attitude, for blind and sighted players.
 
 Downloads are on the releases page.
 
-- **Windows:** SassySearches-Setup.exe
-- **Android:** SassySearches.apk
-- **Linux and Sona:** download SassySearches-Linux-Installer.sh, then run `bash SassySearches-Linux-Installer.sh`
-- **Any web browser, iPhone too:** https://sona-groop.github.io/sassy-searches/
+- **Windows:** SassyScandal-Setup.exe
+- **Android:** SassyScandal.apk
+- **Linux and Sona:** download SassyScandal-Linux-Installer.sh, then run `bash SassyScandal-Linux-Installer.sh`
+- **Any web browser, iPhone too:** https://sona-groop.github.io/sassy-scandal/
 
 ## Keys in a puzzle
 

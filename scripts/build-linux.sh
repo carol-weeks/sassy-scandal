@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Sassy Searches for Linux: build and install it for your user. No root needed.
+# Sassy Scandal for Linux: build and install it for your user. No root needed.
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
 #
 # From a copy of the source:   bash scripts/build-linux.sh
 # Or download and install the newest version in one step:
-#   curl -fsSL https://raw.githubusercontent.com/sona-groop/sassy-searches/main/scripts/build-linux.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/sona-groop/sassy-scandal/main/scripts/build-linux.sh | bash
 #
 # With Nix (Sona, NixOS) it builds with Nix and adds it to your Nix profile.
 # Elsewhere it needs GJS with GTK 3 and GStreamer, and copies the game into
-# ~/.local/share/sassy-searches-program. Your saved progress is not touched.
+# ~/.local/share/sassy-scandal-program. Your saved progress is not touched.
 set -euo pipefail
 
-REPO=sona-groop/sassy-searches
-APP=sassy-searches
+REPO=sona-groop/sassy-scandal
+APP=sassy-scandal
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 BIN=$HOME/.local/bin
 say() { printf '%s\n' "$*"; }
@@ -21,7 +21,7 @@ die() { say "Error: $*" >&2; exit 1; }
 
 case "$(uname -s)" in
   Linux) ;;
-  *) die "this script is for Linux. Windows has SassySearches-Setup.exe on the GitHub release page, and any web browser can play https://sona-groop.github.io/sassy-searches/" ;;
+  *) die "this script is for Linux. Windows has SassyScandal-Setup.exe on the GitHub release page, and any web browser can play https://sona-groop.github.io/sassy-scandal/" ;;
 esac
 
 # Run from a copy of the source? Then build that copy; else download it.
@@ -30,14 +30,14 @@ WORK=""
 if [ -f "$HERE/../www/engine.js" ]; then
   SRC=$(cd "$HERE/.." && pwd)
 else
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/sassy-searches-build.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/sassy-scandal-build.XXXXXX")
   trap 'rm -rf "$WORK"' EXIT
-  say "Downloading Sassy Searches from GitHub (about 6 MB; the voices are 126 MB more)."
+  say "Downloading Sassy Scandal from GitHub (about 6 MB; the voices are 126 MB more)."
   curl -fsSL --retry 3 "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar xz -C "$WORK"
   SRC=$(echo "$WORK"/*/); SRC=${SRC%/}
 fi
 
-if command -v nix-build >/dev/null && [ -z "${SASSY_SEARCHES_NO_NIX:-}" ]; then
+if command -v nix-build >/dev/null && [ -z "${SASSY_SCANDAL_NO_NIX:-}" ]; then
   say "Nix found. Building with Nix."
   OUT=$(nix-build -Q "$SRC" --no-out-link)
   NIX="nix --extra-experimental-features nix-command"
@@ -47,7 +47,7 @@ if command -v nix-build >/dev/null && [ -z "${SASSY_SEARCHES_NO_NIX:-}" ]; then
   else
     nix-env -i "$OUT" >/dev/null
   fi
-  say "Installed. Open Sassy Searches from the Games menu, or run: $APP"
+  say "Installed. Open Sassy Scandal from the Games menu, or run: $APP"
   exit 0
 fi
 
@@ -66,7 +66,7 @@ if [ ${#missing[@]} -gt 0 ]; then
 fi
 command -v espeak-ng >/dev/null || python3 -c "import piper" 2>/dev/null || say "Note: no speech found. Install Piper or espeak-ng to hear the app talk."
 
-D=$DATA/sassy-searches-program
+D=$DATA/sassy-scandal-program
 say "Installing into $D."
 rm -rf "$D.new"
 mkdir -p "$D.new/www" "$D.new/linux" "$BIN" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
@@ -89,8 +89,8 @@ cat > "$BIN/$APP" <<SH
 exec gjs "$D/linux/main.js" "\$@"
 SH
 chmod +x "$BIN/$APP"
-cp "$SRC/data/org.sona.SassySearches.svg" "$DATA/icons/hicolor/scalable/apps/"
-sed "s|^Exec=.*|Exec=$BIN/$APP|" "$SRC/data/org.sona.SassySearches.desktop" > "$DATA/applications/org.sona.SassySearches.desktop"
+cp "$SRC/data/org.sona.SassyScandal.svg" "$DATA/icons/hicolor/scalable/apps/"
+sed "s|^Exec=.*|Exec=$BIN/$APP|" "$SRC/data/org.sona.SassyScandal.desktop" > "$DATA/applications/org.sona.SassyScandal.desktop"
 command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/applications" 2>/dev/null || true
-say "Installed. Open Sassy Searches from the Games menu, or run: $BIN/$APP"
+say "Installed. Open Sassy Scandal from the Games menu, or run: $BIN/$APP"
 case ":$PATH:" in *":$BIN:"*) ;; *) say "Note: $BIN is not on your PATH, so use the full path above or the menu." ;; esac
