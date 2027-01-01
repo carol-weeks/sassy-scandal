@@ -7,6 +7,7 @@ const NAME = "Sassy Scandal";
 const $ = id => document.getElementById(id);
 const native = window.AppNative || null;
 const PIPER = !!(native && native.make);      // Windows and Android make Piper voices; a web page uses the device's voice
+const VOICE_NAME = PIPER ? "The Piper voice" : "The voice";
 SassyVoice.setup(native);
 const KEY = "sassyscandal";
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.users) return v; } catch (e) { /* none yet */ } return { last: null, users: {} }; }
@@ -14,7 +15,7 @@ const P = load();
 function persist() { if (!user) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { say("Could not save. The storage for this app may be full.", true); } }
 const DEFAULTS = { speech: true, voice: "kristin", rate: 1, sounds: true, effectsVolume: 80, music: true, musicVolume: 25, sass: true, places: false, big: false, contrast: false };
 function fillSettings(s) { s = s || {}; for (const k in DEFAULTS) if (!(k in s)) s[k] = DEFAULTS[k]; for (const k of Object.keys(s)) if (!(k in DEFAULTS)) delete s[k]; if (!SassyVoice.VOICES[s.voice]) s.voice = "kristin"; return s; }
-let user = null, signedIn = false, S = fillSettings({}), guestSave = newSave();
+let user = null, signedIn = false, S = fillSettings({ speech: !P.reader }), guestSave = newSave();
 const prof = () => user ? P.users[user] : null;
 function save() { const p = prof(); if (!p) return guestSave; p.save = fixSave(p.save); return p.save; }
 async function hashPin(pin, salt) {
@@ -73,6 +74,13 @@ function music(name, loud) {
   musicSrc.connect(musicGain).connect(a.destination); musicSrc.start();
 }
 function refreshMusic() { const s = song; stopMusic(); song = null; music(s, songLoud); }
+// Who reads: the app's voice, or the screen reader. Remembered for the sign in page, guests and new players too.
+const freshSettings = () => fillSettings({ speech: !P.reader });
+function setReader(on) {
+  if (on !== S.speech) return; S.speech = !on; P.reader = on; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* not kept */ }
+  applyLooks(); hush(); if (G) toGrid(); const s = $("s_reader"); if (s) s.value = on ? "1" : "0";
+  say(on ? "Your screen reader reads to you now. The app's voice is off. To bring it back, press F2, or choose it here in Settings." : VOICE_NAME + " reads to you now.", true);
+}
 function applyLooks() { document.body.classList.toggle("contrast", !!S.contrast); document.body.classList.toggle("big", !!S.big); 
   // While the app's own voice talks, a screen reader does not read the line at the bottom too.
   $("status").setAttribute("aria-live", S.speech ? "off" : "assertive"); }
@@ -133,12 +141,12 @@ function field(id, label, type, auto) { const e = el("input", { type: type, id: 
 const onEnter = (inputs, go) => inputs.forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } }));
 function problem(text, input) { play("wrong"); say(text, true); if (input) input.focus(); }
 function signInPage(first) {
-  user = null; signedIn = false; music("strut");
-  const people = names().map(n => btn("Play as " + n, () => signIn(n), (P.users[n].salt ? "Has a password. " : "") + plural(totalStars(fixSave(P.users[n].save)), "star")));
-  const fresh = btn("New player", () => newPlayerPage(), "Make a player to save your progress");
-  page("signin", "Welcome to " + NAME, [p_(WELCOME), p_(people.length ? "Choose your name to sign in, or make a new player." : "Make a new player to save your progress, or play as a guest."),
+  user = null; signedIn = false; S = Object.assign({}, S, { speech: !P.reader }); applyLooks(); music("strut");
+  const people = names().map(n => btn("Sign in as " + n, () => signIn(n), (P.users[n].salt ? "Has a password. " : "") + plural(totalStars(fixSave(P.users[n].save)), "star")));
+  const fresh = btn("Sign up: make a new player", () => newPlayerPage(), "Your progress and settings are saved");
+  page("signin", "Welcome to " + NAME, [p_(WELCOME), p_(people.length ? "Sign in with your name, sign up as a new player, or play as a guest." : "Sign up to save your progress, or play as a guest."),
     ...people, fresh, btn("Play as a guest", () => useProfile(null), "Nothing is saved"), btn("Help", () => helpPage())], people[0] || fresh);
-  say((first ? NAME + ". " + WELCOME + " " : "") + (people.length ? "Choose your name to sign in, make a new player, or play as a guest." : "Make a new player to save your progress, or play as a guest."), true);
+  say((first ? NAME + ". " + WELCOME + " " : "") + (people.length ? "Sign in with your name, sign up as a new player, or play as a guest." : "Sign up to save your progress, or play as a guest."), true);
 }
 function signIn(n) {
   const u = P.users[n]; if (!u.salt) { useProfile(n); return; }
@@ -155,12 +163,12 @@ function newPlayerPage(keepGuest) {
     if (err) { problem(err, nm); return; }
     if (pw.value !== pw2.value) { problem("The two passwords are not the same.", pw); return; }
     const salt = pw.value ? newSalt() : "";
-    P.users[n] = { salt: salt, hash: salt ? await hashPin(pw.value, salt) : "", settings: keepGuest ? S : fillSettings({}), save: keepGuest ? guestSave : newSave() };
+    P.users[n] = { salt: salt, hash: salt ? await hashPin(pw.value, salt) : "", settings: keepGuest ? S : freshSettings(), save: keepGuest ? guestSave : newSave() };
     useProfile(n, true);
   };
   onEnter([nm, pw, pw2], go);
-  page("newplayer", "New player", [p_("Your progress is saved on this device only. If you forget a password, it cannot be found again."), l0, nm, l1, pw, l2, pw2, btn("Make my player", go), btn("Back", () => signedIn ? accountPage() : signInPage())], nm, () => signedIn ? accountPage() : signInPage());
-  say("New player. Type your name. A password is only needed if you want one. Then press Make my player.", true);
+  page("newplayer", "Sign up", [p_("Your progress is saved on this device only. If you forget a password, it cannot be found again."), l0, nm, l1, pw, l2, pw2, btn("Make my player", go), btn("Back", () => signedIn ? accountPage() : signInPage())], nm, () => signedIn ? accountPage() : signInPage());
+  say("Sign up. Type your name. A password is only needed if you want one. Then press Make my player.", true);
 }
 function changeNamePage() {
   const [l, nm] = field("nm", "New name", "text"); nm.value = user;
@@ -172,7 +180,7 @@ function changeNamePage() {
 function useProfile(n, fresh) {
   user = n; signedIn = true;
   if (n) { const u = P.users[n]; u.settings = fillSettings(u.settings); u.save = fixSave(u.save); S = u.settings; P.last = n; persist(); }
-  else { S = fillSettings({}); guestSave = newSave(); }
+  else { S = freshSettings(); guestSave = newSave(); }
   applyLooks(); refreshMusic(); play("hello");
   homePage(n ? (fresh ? "Welcome, " + n + "!" : "Welcome back, " + n + "!") : "Hello, guest! Your progress will not be saved.");
 }
@@ -316,14 +324,13 @@ function settingsPage() {
   const keep = () => { persist(); applyLooks(); };
   const check = (label, key, after) => { const id = "s_" + key, c = el("input", { type: "checkbox", id: id }); c.checked = !!S[key]; c.addEventListener("change", () => { S[key] = c.checked; keep(); if (after) after(); play("click"); }); return el("label", { for: id }, [c, document.createTextNode(" " + label)]); };
   const range = (label, key, lo, hi, step, after) => { const id = "s_" + key, r = el("input", { type: "range", id: id, min: String(lo), max: String(hi), step: String(step) }); r.value = S[key]; r.addEventListener("change", () => { S[key] = parseFloat(r.value); keep(); if (after) after(); }); return el("label", { for: id }, [document.createTextNode(label + " "), r]); };
-  const who = Object.keys(SassyVoice.VOICES), voices = PIPER ? select("s_voice", "Voice, who talks", who.map(k => SassyVoice.VOICES[k]), who.indexOf(S.voice), v => { S.voice = who[v]; keep(); say("Hello, my name is " + SassyVoice.VOICES[S.voice].split(",")[0] + ". I will read to you.", true); }) : [];
-  const first = check("Sassy comments", "sass");
-  page("settings", "Settings", [first, check("Say the row and column with every letter", "places"),
-    check("The app's own voice (off: my screen reader talks)", "speech", () => { if (!S.speech) hush(); }), ...voices, range("Voice speed", "rate", 0.5, 2, 0.1),
+  const who = Object.keys(SassyVoice.VOICES), voices = PIPER ? select("s_voice", "Piper voice", who.map(k => SassyVoice.VOICES[k]), who.indexOf(S.voice), v => { S.voice = who[v]; keep(); say("Hello, my name is " + SassyVoice.VOICES[S.voice].split(",")[0] + ". I will read to you.", true); }) : [];
+  const reader = select("s_reader", "Who reads to me", [VOICE_NAME + " in this app", "My screen reader"], S.speech ? 0 : 1, v => setReader(v === 1));
+  page("settings", "Settings", [...reader, ...voices, range("Voice speed", "rate", 0.5, 2, 0.1), check("Sassy comments", "sass"), check("Say the row and column with every letter", "places"),
     check("Sound effects", "sounds"), range("Effects volume", "effectsVolume", 0, 100, 5), check("Music", "music", refreshMusic), range("Music volume", "musicVolume", 0, 100, 5, () => { if (musicGain) musicGain.gain.value = S.musicVolume / 100; }),
     check("Large text", "big"), check("High contrast", "contrast"),
-    p_(user ? "Settings are saved for " + user + "." : "You are a guest: settings are not saved."), btn("Back", () => homePage())], first.querySelector("input"), () => homePage());
-  say("Settings. Sassy comments, voice, sounds, music and text size.", true);
+    p_(user ? "Settings are saved for " + user + "." : "You are a guest: only who reads to you is remembered. Sign in to save all settings."), btn("Sign in and save progress", () => accountPage()), btn("Back", () => homePage())], reader[1], () => homePage());
+  say("Settings. First: who reads to you, the app's voice or your screen reader. Then sassy comments, sounds, music and text size.", true);
 }
 function helpPage() { const spec = PAGES.help(save(), !signedIn); spec.here = ["help"]; show(spec); }
 
@@ -332,7 +339,7 @@ document.addEventListener("keydown", e => {
   wakeUp();
   if (e.key === "Escape") { hush(); if (backFn) { e.preventDefault(); backFn(); } return; }
   if (e.key === "F1") { e.preventDefault(); if (pageId !== "help") helpPage(); return; }
-  if (e.key === "F2") { e.preventDefault(); S.speech = !S.speech; persist(); applyLooks(); hush(); if (G) toGrid(); say(S.speech ? "Voice on." : "The app's voice is off. Your screen reader talks now.", true); return; }
+  if (e.key === "F2") { e.preventDefault(); setReader(S.speech); return; }
   if (e.key === "F3") { e.preventDefault(); S.sounds = !S.sounds; persist(); say(S.sounds ? "Sound effects on." : "Sound effects off.", true); return; }
   if (e.key === "F4") { e.preventDefault(); S.music = !S.music; persist(); refreshMusic(); say(S.music ? "Music on." : "Music off.", true); return; }
   if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;

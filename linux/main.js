@@ -143,7 +143,7 @@ const FOUND_COLORS = [[1, 0.78, 0.36], [0.62, 0.88, 0.62], [0.99, 0.69, 0.82], [
 class Win {
   constructor(app) {
     this.store = loadStore(); this.user = null; this.signedIn = false; this.guestSave = NS.newSave();
-    this.settings = fillSettings({});
+    this.settings = this.fresh();
     this.speaker = new Speaker(() => this.settings); this.audio = new Audio(this.settings);
     this.win = new Gtk.ApplicationWindow({ application: app, title: NAME, default_width: 1000, default_height: 780 });
     this.css = new Gtk.CssProvider();
@@ -189,6 +189,7 @@ class Win {
     const old = this.stack.get_child_by_name(id); if (old) this.stack.remove(old);
     const box = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, spacing: 8, margin: 18 });
     box.pack_start(this.label(title, "title"), false, false, 0);
+    this.readerCombo = null; this.notes = [0, 1].map(() => { const w = new Gtk.DrawingArea({ can_focus: false, height_request: 1 }); w.get_accessible().set_role(Atk.Role.LABEL); box.pack_start(w, false, false, 0); return w; });
     for (const w of widgets) if (w) box.pack_start(w, false, false, 0);
     const scroll = new Gtk.ScrolledWindow({ hscrollbar_policy: Gtk.PolicyType.NEVER }); scroll.add(box);
     this.stack.add_named(scroll, id); scroll.show_all(); this.stack.set_visible_child_name(id);
@@ -245,12 +246,12 @@ class Win {
   // ---- sign in
   nameTaken(n, except) { return Object.keys(this.store.users).some(k => k !== except && k.toLowerCase() === n.toLowerCase()); }
   badName(n, except) { return !n ? "Please type a name first." : n === "__proto__" || n.length > 40 ? "Please choose a shorter name." : this.nameTaken(n, except) ? "There is already a player called " + n + ". Choose another name, or sign in as " + n + "." : ""; }
-  problem(text, entry) { this.audio.play("wrong"); this.say(text, true); if (entry) { this.quiet = true; entry.grab_focus(); this.quiet = false; } }
+  problem(text, entry) { this.audio.play("wrong"); if (entry) { this.quiet = true; entry.grab_focus(); this.quiet = false; } this.note(text); }
   signInPage(first) {
-    this.signedIn = false; this.user = null; this.audio.music("strut");
+    this.signedIn = false; this.user = null; this.settings = Object.assign({}, this.settings, { speech: !this.store.reader }); this.audio.music("strut");
     const names = Object.keys(this.store.users).sort((a, b) => (b === this.store.last) - (a === this.store.last) || a.localeCompare(b));
-    const people = names.map(n => this.plain("Play as " + n, () => this.signIn(n), (this.store.users[n].salt ? "Has a password. " : "") + NS.plural(NS.totalStars(NS.fixSave(this.store.users[n].save)), "star")));
-    const fresh = this.button("_New player", () => this.newPlayerPage(), "Make a player to save your progress"), how = names.length ? "Choose your name to sign in, make a new player, or play as a guest." : "Make a new player to save your progress, or play as a guest.";
+    const people = names.map(n => this.plain("Sign in as " + n, () => this.signIn(n), (this.store.users[n].salt ? "Has a password. " : "") + NS.plural(NS.totalStars(NS.fixSave(this.store.users[n].save)), "star")));
+    const fresh = this.button("_Sign up: make a new player", () => this.newPlayerPage(), "Your progress and settings are saved"), how = names.length ? "Sign in with your name, sign up as a new player, or play as a guest." : "Sign up to save your progress, or play as a guest.";
     this.page("signin", "Welcome to " + NAME, [this.label(NS.WELCOME), this.label(how), ...people, fresh, this.button("Play as a _guest", () => this.useProfile(null), "Nothing is saved"), this.button("_Help", () => this.helpPage()), this.button("_Quit", () => this.quit())], people[0] || fresh);
     this.say((first ? NAME + ". " + NS.WELCOME + " " : "") + how + " Use Tab or the arrow keys to move, and Enter to choose.", !first);
   }
@@ -270,12 +271,12 @@ class Win {
       if (err) { this.problem(err, nm); return; }
       if (pin.get_text() !== pin2.get_text()) { this.problem("The two passwords are not the same.", pin); return; }
       const salt = pin.get_text() ? GLib.uuid_string_random() : "";
-      this.store.users[n] = { salt: salt, hash: salt ? hashPin(pin.get_text(), salt) : "", settings: keepGuest ? this.settings : fillSettings({}), save: keepGuest ? this.guestSave : NS.newSave() };
+      this.store.users[n] = { salt: salt, hash: salt ? hashPin(pin.get_text(), salt) : "", settings: keepGuest ? this.settings : this.fresh(), save: keepGuest ? this.guestSave : NS.newSave() };
       this.useProfile(n, true);
     };
     for (const e of [nm, pin, pin2]) e.connect("activate", go);
-    this.page("newplayer", "New player", [this.label("Your progress is saved on this computer only. If you forget a password, it cannot be found again."), nb, pb, pb2, this.button("_Make my player", go), this.button("_Back", back)], nm); this.backFn = back;
-    this.say("New player. Type your name. A password is only needed if you want one. Then press Enter.", true);
+    this.page("newplayer", "Sign up", [this.label("Your progress is saved on this computer only. If you forget a password, it cannot be found again."), nb, pb, pb2, this.button("_Make my player", go), this.button("_Back", back)], nm); this.backFn = back;
+    this.say("Sign up. Type your name. A password is only needed if you want one. Then press Enter.", true);
   }
   changeNamePage() {
     const [nb, nm] = this.entry("New _name:"); nm.set_max_length(40); nm.set_text(this.user);
@@ -291,7 +292,7 @@ class Win {
   useProfile(name, fresh) {
     this.user = name; this.signedIn = true;
     if (name) { const u = this.store.users[name]; u.settings = fillSettings(u.settings); u.save = NS.fixSave(u.save); this.settings = u.settings; this.store.last = name; this.persist(); }
-    else { this.settings = fillSettings({}); this.guestSave = NS.newSave(); }
+    else { this.settings = this.fresh(); this.guestSave = NS.newSave(); }
     this.audio.settings = this.settings; this.audio.refreshMusic(); this.applyStyle(); this.audio.play("hello");
     this.homePage(name ? (fresh ? "Welcome, " + name + "!" : "Welcome back, " + name + "!") : "Hello, guest! Your progress will not be saved.");
   }
@@ -326,6 +327,11 @@ class Win {
   }
   toGrid() { if (!this.spots.includes(this.win.get_focus())) { this.quiet = true; this.spots[this.spot].grab_focus(); this.quiet = false; } }
   // For a screen reader: put the words on the other spot, and go there.
+  // A short message on a page of buttons. With a screen reader it takes the focus for a moment, so that it is read; Tab goes on.
+  note(text) {
+    this.say(text, true); if (this.settings.speech || this.G || this.W) return;
+    const [a, b] = this.notes; this.notes = [b, a]; this.name(a, text); a.set_can_focus(true); this.quiet = true; a.grab_focus(); this.quiet = false; b.set_can_focus(false);
+  }
   tellReader(text) {
     const old = this.spots[this.spot]; this.spot = 1 - this.spot; const now = this.spots[this.spot];
     this.name(now, text); now.set_can_focus(true); this.quiet = true; now.grab_focus(); this.quiet = false; old.set_can_focus(false);
@@ -438,14 +444,14 @@ class Win {
     const items = []; let text;
     if (this.user) {
       text = "You are signed in as " + this.user + ". Your progress saves by itself.";
-      items.push(this.button("_Save now", () => { this.persist(); this.audio.play("saved"); this.say("Saved!", true); }), this.button("Change my _name", () => this.changeNamePage()), this.button("_Change my password", () => this.passwordPage()), this.button("S_witch player", () => this.signInPage()), this.button("_Make a new player", () => this.newPlayerPage()));
+      items.push(this.button("_Save now", () => { this.persist(); this.audio.play("saved"); this.note("Saved!"); }), this.button("Change my _name", () => this.changeNamePage()), this.button("_Change my password", () => this.passwordPage()), this.button("S_witch player", () => this.signInPage()), this.button("_Make a new player", () => this.newPlayerPage()));
     } else {
       text = "You are playing as a guest, so nothing is saved yet. Make a player to keep your progress.";
       items.push(this.button("_Make a player and keep my progress", () => this.newPlayerPage(true)), this.button("Sign _in", () => this.signInPage()));
     }
     items.push(this.button("_Back", () => this.homePage()));
     this.page("account", "Sign in and save progress", [this.label(text), ...items], items[0]); this.backFn = () => this.homePage();
-    this.say((note ? note + " " : "") + "Sign in and save progress. " + text, true);
+    if (note && !this.settings.speech) this.note(note); else this.say((note ? note + " " : "") + "Sign in and save progress. " + text, true);
   }
   passwordPage() {
     const u = this.store.users[this.user];
@@ -465,22 +471,28 @@ class Win {
     const scale = (label, key, lo, hi, after) => { const box = new Gtk.Box({ spacing: 8 }), sc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, lo, hi, 5); sc.set_value(st[key]); sc.set_hexpand(true);
       const l = Gtk.Label.new_with_mnemonic(label); l.set_mnemonic_widget(sc); this.name(sc, label.replace(/_/g, "").replace(/:$/, ""));
       sc.connect("value-changed", () => { st[key] = Math.round(sc.get_value()); this.persist(); if (after) after(); }); box.pack_start(l, false, false, 0); box.pack_start(sc, true, true, 0); return box; };
-    const who = Object.keys(NS.SassyVoice.VOICES), [vbox] = this.combo("Voice, _who talks:", who.map(k => NS.SassyVoice.VOICES[k]), who.indexOf(st.voice), v => { st.voice = who[v]; this.persist(); this.say("Hello, my name is " + NS.SassyVoice.VOICES[st.voice].split(",")[0] + ". I will read to you.", true); });
-    const first = check("_Sassy comments", "sass");
-    this.page("settings", "Settings", [first, check("Say the _row and column with every letter", "places"),
-      check("The app's own _voice (off: my screen reader talks)", "speech", () => { if (!st.speech) this.speaker.stop(); }), vbox, check("Read _buttons aloud as I move", "speakMenus"), scale("Voice s_peed:", "rate", 90, 300),
+    const who = Object.keys(NS.SassyVoice.VOICES), [vbox] = this.combo("Piper v_oice:", who.map(k => NS.SassyVoice.VOICES[k]), who.indexOf(st.voice), v => { st.voice = who[v]; this.persist(); this.say("Hello, my name is " + NS.SassyVoice.VOICES[st.voice].split(",")[0] + ". I will read to you.", true); });
+    const [rbox, rc] = this.combo("Who _reads to me:", ["The Piper voice in this app", "My screen reader"], st.speech ? 0 : 1, v => this.setReader(v === 1));
+    this.page("settings", "Settings", [rbox, vbox, scale("Piper voice s_peed:", "rate", 90, 300), check("Read _buttons aloud as I move", "speakMenus"), check("_Sassy comments", "sass"), check("Say the r_ow and column with every letter", "places"),
       check("Sound _effects", "sounds"), scale("Effects _volume:", "effectsVolume", 0, 100), check("_Music", "music", () => this.audio.refreshMusic()), scale("M_usic volume:", "musicVolume", 0, 100, () => this.audio.musicVolume()),
       check("_Large text", "large", () => this.applyStyle()), check("_High contrast", "contrast", () => this.applyStyle()),
-      this.label(this.user ? "Settings are saved for " + this.user + "." : "You are a guest: settings are not saved."), this.button("_Back", () => this.homePage())], first); this.backFn = () => this.homePage();
-    this.say("Settings. Sassy comments, voice, sounds, music and text size. Press Escape when you are done.", true);
+      this.label(this.user ? "Settings are saved for " + this.user + "." : "You are a guest: only who reads to you is remembered. Sign in to save all settings."), this.button("S_ign in and save progress", () => this.accountPage()), this.button("_Back", () => this.homePage())], rc); this.readerCombo = rc; this.backFn = () => this.homePage();
+    this.say("Settings. First: who reads to you, the Piper voice or your screen reader. Then sassy comments, sounds, music and text size. Press Escape when you are done.", true);
   }
   helpPage() { this.show(NS.PAGES.help(this.save(), !this.signedIn), ["help"]); }
+  // Who reads: the Piper voice in the app, or the screen reader. Remembered for the sign in page, guests and new players too.
+  setReader(on) {
+    const st = this.settings; if (on !== st.speech) return; st.speech = !on; this.store.reader = on; saveStore(this.store); if (this.readerCombo) this.readerCombo.set_active(on ? 1 : 0);
+    if (!on) { this.say("The Piper voice reads to you now.", true); return; }
+    const t = "Your screen reader reads to you now. The Piper voice is off. Press F2 to bring it back." + (screenReaderRunning() ? "" : " I did not find a screen reader that is running."); this.speaker.stop(); this.speaker.say(t, true, st.rate); this.status.set_text(t);
+  }
+  fresh() { return fillSettings({ speech: !this.store.reader }); }
   // ---- keys
   keyName(ev) { return Gdk.keyval_name(ev.get_keyval()[1]) || ""; }
   onKey(ev) {
     const name = this.keyName(ev), st = this.settings;
     if (name === "F1") { if (this.pageId !== "help") this.helpPage(); return true; }
-    if (name === "F2") { st.speech = !st.speech; this.persist(); if (!st.speech) { this.speaker.stop(); this.speaker.say("The app's voice is off. Your screen reader talks now.", true, st.rate); this.status.set_text("The app's voice is off."); } else this.say("Voice on.", true); return true; }
+    if (name === "F2") { this.setReader(st.speech); return true; }
     if (name === "F3") { st.sounds = !st.sounds; this.persist(); this.say(st.sounds ? "Sound effects on." : "Sound effects off.", true); return true; }
     if (name === "F4") { st.music = !st.music; this.persist(); this.audio.refreshMusic(); this.say(st.music ? "Music on." : "Music off.", true); return true; }
     if (name === "Escape") {
@@ -547,7 +559,7 @@ function selfTest(w) {
       w.settings.speech = false; w.startWords("saying", "medium"); while (w.W.phase !== "told") w.wordKey("1"); if (!focusName().includes("belong to the theme")) fail("reader in the theme round: " + focusName()); w.wordKey("n"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "gamelevel") fail("leave words");
       w.startGame("easy", 9); const v = w.G.left()[0]; w.run(w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1))); w.leaveGame(); if (w.pageId !== "level") fail("leave"); w.startGame("easy", 9); if (!w.G.again) fail("started puzzle not kept"); w.leaveGame();
     } else {
-      w.accountPage(); w.settingsPage(); shot("settings"); w.helpPage(); w.newPlayerPage(true); w.signInPage(); shot("signin");
+      w.accountPage(); w.settingsPage(); shot("settings"); if (!w.settings.speech) fail("Piper is not on at first"); w.readerCombo.set_active(1); if (w.settings.speech || !loadStore().reader) fail("screen reader not chosen"); w.useProfile(null); if (w.settings.speech) fail("the choice is not kept for a guest"); w.newPlayerPage(); w.problem("Please type a name first.", null); if (focusName() !== "Please type a name first.") fail("reader does not get messages: " + focusName()); w.signInPage(); if (w.settings.speech) fail("sign in page talks over the reader"); w.useProfile(null); w.settingsPage(); w.setReader(false); if (w.readerCombo.get_active() !== 0 || !w.settings.speech || loadStore().reader) fail("Piper not chosen"); shot("settings"); w.helpPage(); w.newPlayerPage(true); w.signInPage(); shot("signin");
       // A real player with a password, saved and read back.
       w.store.users["Test Person"] = { salt: "s", hash: hashPin("pw", "s"), settings: {}, save: NS.newSave() }; w.signInPage(); w.signIn("Test Person"); w.useProfile("Test Person"); w.startGame("easy", 1); while (!w.G.over) { const v = w.G.left()[0]; w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1)); } w.resultPage(w.G); w.changeNamePage(); w.passwordPage(); w.accountPage();
       const back = loadStore().users["Test Person"]; if (!back || back.save.done.easy[1].s !== 3) fail("not saved"); n = 8;
