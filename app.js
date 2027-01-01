@@ -245,14 +245,14 @@ function gameKey(e) {   // a key in a puzzle; true if it was used
 }
 
 // ---- A word or trivia game -----------------------------------------------------------------------
-function startWords(id, level) {
-  stopGame(); const w = new WordGame(id, level, { save: save(), sass: S.sass });
+function startWords(id, level, n) {
+  stopGame(); const w = new WordGame(id, level, { save: save(), sass: S.sass, n: n });
   const inp_ = el("input", { type: "text", id: "guess", inputmode: "numeric", autocomplete: "off" }), go = () => { const t = inp_.value; inp_.value = ""; if (W) runWords(W.guess(t)); }; onEnter([inp_], go);
   wp = { status: p_(""), prompt: p_("", "big"), lines: el("div", {}), list: el("div", { role: "group", "aria-label": "Answers" }), entry: el("div", {}, [el("label", { for: "guess", text: "Your guess" }), inp_, btn("Guess", go)]), input: inp_ }; wb = [];
   page("words", w.title, [wp.status, wp.prompt, wp.lines, wp.list, wp.entry, el("div", { cls: "row" }, [btn("Repeat", () => runWords([{ say: W.tell() }]), "Key R"), w.hintable ? btn("Hint", () => runWords(W.hint()), "Key H") : null, btn("Leave the game", leaveWords, "Escape")])], null, leaveWords);
   W = w; music(null); refreshWords(); runWords(W.intro());
 }
-function leaveWords() { const id = W && W.id; stopGame(); if (id) open("game", id); else open("games"); }
+function leaveWords() { const w = W; stopGame(); if (w) open("gamelevel", w.id, w.level); else open("games"); }
 function runWords(evs) {
   if (!W) return; const w = W; for (const e of evs) if (e.sound) play(e.sound, e.pan);
   if (w.over) { persist(); show(gameResult(save(), w, !!user)); return; }
