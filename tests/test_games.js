@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Plays the eight word and trivia games many times, well and badly: node tests/test_games.js
+// Plays the nine word and trivia games many times, well and badly: node tests/test_games.js
 const fs = require("fs"), path = require("path"), assert = require("assert");
 (0, eval)(["words", "engine", "pages", "facts", "games"].map(f => fs.readFileSync(path.join(__dirname, "../www", f + ".js"), "utf8").replace('"use strict";', "")).join("\n"));
 const nodup = (l, n) => assert.equal(new Set(l).size, l.length, "twice in " + n);
@@ -21,6 +21,11 @@ for (const g of WORD_GAMES) for (const l of LEVEL_IDS) for (let i = 0; i < 60; i
     if (b(x => x.id === "next")) pick("next");
     else if (W.entry) { if (mode === "good") hear(W.guess(String(W.card.n))); else hear(W.guess(steps % 5 === 4 ? "honey" : String(mode === "bad" ? W.card.n * 3 + steps : Math.floor(rng() * W.card.n * 2)))); }
     else if (mode === "wild") { if (rng() < 0.2) hear(W.hint()); any(); }
+    else if (g.id === "match") {
+      const d = W.deck, a = d.findIndex(c => !c.done), twin = d.findIndex((c, i) => i > a && c.word === d[a].word), other = d.findIndex(c => !c.done && c.word !== d[a].word);
+      assert(d.filter(c => c.up).length !== 1); assert(W.buttons.every((x, i) => d[i].up || d[i].done || (x.label === "Card " + (i + 1) && x.show === String(i + 1))), "a card shows its word face down"); const miss = mode === "bad" && W.misses < W.pairs * 3 && other >= 0;
+      pick("m" + a); assert(d[a].up && d.filter(c => c.up).length === 1); pick("m" + a); assert(d[a].up); pick("m" + (miss ? other : twin)); if (!miss) assert(d[a].done && d[twin].done);
+    }
     else if (g.id === "clique") { const grp = W.groups.find(x => !x.done); if (mode === "good") grp.words.forEach(w => pick("w" + w)); else { W.picked.slice().forEach(w => pick("w" + w)); W.groups.filter(x => !x.done).flatMap(x => x.words.slice(0, 2)).slice(0, W.size).forEach(w => pick("w" + w)); } pick("check"); }
     else if (W.phase === "bet") pick(W.buttons[W.buttons.length - 1].id);
     else if (g.id === "first") { const want = W.order[W.put.length]; if (mode === "bad" && rng() < 0.6) pick(W.buttons.find(x => x.e !== want).id); else pick(W.buttons.find(x => x.e === want).id); }

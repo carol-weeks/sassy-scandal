@@ -372,34 +372,45 @@ class Win {
     const row = new Gtk.Box({ spacing: 8 });
     for (const b of [this.button("_Repeat", () => this.runWords([{ say: this.W.tell() }]), "Key R"), W.hintable ? this.button("_Hint", () => this.runWords(this.W.hint()), "Key H") : null, this.button("_Leave the game", () => this.leaveWords(), "Escape")]) if (b) row.pack_start(b, false, false, 0);
     this.page("words", W.title, [this.wStatus, this.wPrompt, this.wLines, ...this.spots, this.wGrid, this.wBox, row]);
-    this.backFn = () => this.leaveWords(); this.W = W; this.wBtns = []; this.audio.music(null); this.refreshWords(); this.runWords(W.intro());
+    this.backFn = () => this.leaveWords(); this.W = W; this.wBtns = []; this.cardAt = 0; this.audio.music(null); this.refreshWords(); this.runWords(W.intro());
   }
   leaveWords() { const id = this.W ? this.W.id : null; this.stopGame(); if (id) this.open("game", id); else this.open("games"); }
   runWords(evs) {
     const W = this.W; if (!W) return; let first = true;
     if (W.over) { for (const e of evs) if (e.sound) this.audio.play(e.sound); this.persist(); this.show(NS.gameResult(this.save(), W, !!this.user), ["result"]); return; }
+    const on = this.wBtns.indexOf(this.win.get_focus()); if (on >= 0) this.cardAt = on;
     this.refreshWords(); const f = this.win.get_focus(); this.stay = !!(f && f._b && f._b.toggle) || f === this.wEntry && !W.lines.length;
     for (const e of evs) { if (e.sound) this.audio.play(e.sound, e.pan); if (e.say) { this.say(e.say, first); first = false; } }
   }
   refreshWords() {
     const W = this.W; this.wStatus.set_text(W.status()); this.wPrompt.set_text(W.prompt); this.wLines.set_text(W.lines.join("\n")); this.wLines.set_visible(W.lines.length > 0);
     const old = this.wBtns, f = this.win.get_focus(), had = f && f._b ? f._b.id : null; let focus = null;
-    if (old.length === W.buttons.length && old.every((w, i) => w._b.id === W.buttons[i].id && w._b.label === W.buttons[i].label)) old.forEach((w, i) => { w._b = W.buttons[i]; this.paintCard(w); });
+    if (old.length === W.buttons.length && old.every((w, i) => w._b.id === W.buttons[i].id && (w._b.card || w._b.label === W.buttons[i].label))) old.forEach((w, i) => { w._b = W.buttons[i]; this.paintCard(w); });
     else {
-      for (const w of old) this.wGrid.remove(w); const many = W.buttons.some(b => b.toggle), cols = many ? W.size : 1;
+      for (const w of old) this.wGrid.remove(w); const many = W.buttons.some(b => b.toggle), cards = W.buttons.some(b => b.card), cols = cards ? 4 : many ? W.size : 1;
       this.wBtns = W.buttons.map((b, i) => {
-        const w = b.toggle ? new Gtk.ToggleButton({ hexpand: true, height_request: 50 }) : new Gtk.Button({ hexpand: true }), l = new Gtk.Label({ label: b.label, wrap: true }); w.add(l); w._text = l; w._b = b; this.name(w, b.label); this.paintCard(w);
+        const w = b.toggle ? new Gtk.ToggleButton({ hexpand: true, height_request: 50 }) : new Gtk.Button({ hexpand: true, height_request: b.card ? 58 : -1 }), l = new Gtk.Label({ label: b.card ? b.show : b.label, wrap: true }); w.add(l); w._text = l; w._b = b; this.name(w, b.label); this.paintCard(w);
         w.connect("clicked", () => { if (this.W && !this.painting) this.runWords(this.W.press(w._b.id)); });
-        this.wGrid.attach(w, b.toggle ? i % cols : 0, b.toggle ? Math.floor(i / cols) : 100, b.toggle ? 1 : cols, 1); if (!many) this.wGrid.child_set_property(w, "top-attach", i); return w;
+        this.wGrid.attach(w, b.toggle || cards ? i % cols : 0, b.toggle || cards ? Math.floor(i / cols) : 100, b.toggle || cards ? 1 : cols, 1); if (!many && !cards) this.wGrid.child_set_property(w, "top-attach", i); return w;
       });
       this.wGrid.show_all(); focus = this.wBtns.find(w => w._b.id === had) || this.wBtns[0];
     }
     this.wBox.set_visible(W.entry); if (W.entry) focus = this.wEntry;
     if (focus && focus !== this.win.get_focus()) { this.quiet = true; focus.grab_focus(); this.quiet = false; }
   }
-  paintCard(w) { if (!w._b.toggle) return; this.painting = true; w.set_active(!!w._b.on); this.painting = false; const c = w.get_style_context(); if (w._b.on) c.add_class("picked"); else c.remove_class("picked"); w._text.set_text(w._b.label + (w._b.on ? " (picked)" : "")); }
+  paintCard(w) {
+    const B = w._b; if (B.card) {   // a flipped card changes in place, so that the focus stays on it
+      if (w._text.get_text() !== B.show) { w._text.set_text(B.show); this.name(w, B.label); } const c = w.get_style_context(); for (const [n, on] of [["picked", B.up], ["done", B.done]]) if (on) c.add_class(n); else c.remove_class(n); return;
+    }
+    if (!B.toggle) return; this.painting = true; w.set_active(!!w._b.on); this.painting = false; const c = w.get_style_context(); if (w._b.on) c.add_class("picked"); else c.remove_class("picked"); w._text.set_text(w._b.label + (w._b.on ? " (picked)" : "")); }
   wordKey(name) {   // a key in a word game; true if it was used
     const W = this.W, k = name.replace(/^KP_/, "").toLowerCase(); if (this.win.get_focus() === this.wEntry) return false;
+    // Cards: the arrows go to the card next to this one. With a screen reader the result is read from a spot, and the arrows go on from the card.
+    const cards = W.buttons.length && W.buttons[0].card, here = this.win.get_focus(), spot = this.spots.includes(here), at = spot ? this.cardAt : this.wBtns.indexOf(here), m = { up: -4, down: 4, left: -1, right: 1 }[k];
+    if (cards && at >= 0) {
+      if (m) { const to = at + m; if (to >= 0 && to < this.wBtns.length && (Math.abs(m) === 4 || Math.floor(to / 4) === Math.floor(at / 4))) { this.cardAt = to; this.wBtns[to].grab_focus(); } else { this.audio.play("bump"); this.say({ up: "Top row.", down: "Bottom row.", left: "Left edge.", right: "Right edge." }[k], true); } return true; }
+      if (spot && /^(space|return|enter)$/.test(k)) { this.runWords(W.press(W.buttons[at].id)); return true; }
+    }
     if (k === "r") this.runWords([{ say: W.tell() }]); else if (k === "h") this.runWords(W.hint()); else if (k === "c" && W.id === "clique") this.runWords(W.press("check")); else if (k === "n") this.runWords(W.press("next"));
     else if (/^[1-9]$/.test(k)) { const b = W.buttons[k - 1]; if (b) this.runWords(W.press(b.id)); } else return false;
     return true;
@@ -521,11 +532,18 @@ function selfTest(w) {
           if (W.entry) { if (w.win.get_focus() !== w.wEntry) fail("number field has no focus"); w.wEntry.set_text(String(i % 2 ? W.card.n : 1)); w.wEntry.activate(); }
           else if (g.id === "clique" && W.phase !== "told") { const q = W.groups.find(x => !x.done); for (const c of q.words) { const b = w.wBtns.find(x => x._b.id === "w" + c); b.grab_focus(); b.clicked(); if (!w.wBtns.find(x => x._b.id === "w" + c).get_active()) fail("card not picked"); } if (l === "medium" && !snapped++) shot("g_clique"); w.wordKey("c"); }
           else if (W.phase === "told") { const f = w.win.get_focus(); if (!f || !f._b || f._b.id !== "next") fail("Next has no focus in " + g.id); if (i % 2) f.clicked(); else w.wordKey("n"); }
+          else if (g.id === "match") {   // one miss, and then every pair, with the arrows and the buttons
+            const d = W.deck, a = d.findIndex(x => !x.done), b = d.findIndex((x, j) => j > a && (i ? x.word === d[a].word : x.word !== d[a].word)), text = j => w.wBtns[j]._text.get_text();
+            w.wBtns[0].grab_focus(); let p = 0; while (p + 4 <= a) { w.wordKey("Down"); p += 4; } while (p < a) { w.wordKey("Right"); p++; } if (w.win.get_focus() !== w.wBtns[a]) fail("arrows on cards");
+            w.wBtns[a].clicked(); if (!text(a).startsWith(d[a].word) || w.win.get_focus() !== w.wBtns[a]) fail("card not flipped"); w.wBtns[b].grab_focus(); w.wBtns[b].clicked(); if (W.phase !== "told" && !text(b).startsWith(d[b].word)) fail("second card");
+            if (l === "medium" && i === 3) { w.wBtns[d.findIndex(x => !x.done)].clicked(); shot("g_match"); w.wBtns[d.findIndex(x => !x.done && !x.up)].clicked(); }
+          }
           else if (g.id === "first") { const k = W.buttons.findIndex(b => b.e === W.order[W.put.length]); if (i % 2) w.wordKey(String(k + 1)); else w.wBtns[k].clicked(); }
           else w.wordKey("1"); settle();
         }
         if (w.pageId !== "result") fail("no result"); if (g.id === "fib" && l === "easy") shot("g_result"); n++;
       }
+      w.settings.speech = false; w.startWords("match", "easy"); w.wBtns[1].grab_focus(); w.wBtns[1].clicked(); if (!focusName().includes("Card 2, " + w.W.deck[1].word)) fail("reader on cards: " + focusName()); w.wordKey("Down"); if (w.win.get_focus() !== w.wBtns[5]) fail("arrows after the reader"); w.wBtns[5].clicked(); if (!/match/.test(focusName())) fail("reader on the second card: " + focusName()); w.settings.speech = true; w.leaveWords();
       w.settings.speech = false; w.startWords("saying", "medium"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "game") fail("leave words");
       w.startGame("easy", 9); const v = w.G.left()[0]; w.run(w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1))); w.leaveGame(); if (w.pageId !== "level") fail("leave"); w.startGame("easy", 9); if (!w.G.again) fail("started puzzle not kept"); w.leaveGame();
     } else {

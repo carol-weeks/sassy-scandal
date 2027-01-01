@@ -261,16 +261,24 @@ function runWords(evs) {
 function refreshWords() {
   wp.status.textContent = W.status(); wp.prompt.textContent = W.prompt; wp.lines.textContent = ""; for (const l of W.lines) wp.lines.appendChild(p_(l));
   const a = document.activeElement, had = a && a._b ? a._b.id : null; let focus = null;
-  if (wb.length !== W.buttons.length || wb.some((b, i) => b._b.id !== W.buttons[i].id || b._b.label !== W.buttons[i].label)) {
-    wp.list.textContent = ""; const many = W.buttons.some(b => b.toggle); wp.list.className = many ? "cards" : "";
+  if (wb.length !== W.buttons.length || wb.some((b, i) => b._b.id !== W.buttons[i].id || !b._b.card && b._b.label !== W.buttons[i].label)) {
+    wp.list.textContent = ""; const many = W.buttons.some(b => b.toggle); wp.list.className = W.buttons.some(b => b.card) ? "cards four" : many ? "cards" : "";
     wb = W.buttons.map(b => { const e = btn(b.label, () => { if (W) runWords(W.press(b.id)); }); e._b = b; if (!b.toggle && many) e.classList.add("whole"); wp.list.appendChild(e); return e; });
     focus = wb.find(b => b._b.id === had) || wb[0];
   }
-  wb.forEach((e, i) => { const b = e._b = W.buttons[i]; if (b.toggle) { e.setAttribute("aria-pressed", String(!!b.on)); e.classList.toggle("picked", !!b.on); } });
+  wb.forEach((e, i) => { const b = e._b = W.buttons[i]; if (b.toggle) { e.setAttribute("aria-pressed", String(!!b.on)); e.classList.toggle("picked", !!b.on); }
+    // A flipped card changes in place, so that the focus stays on it.
+    if (b.card) { if (e.textContent !== b.show) e.textContent = b.show; if (e.getAttribute("aria-label") !== b.label) e.setAttribute("aria-label", b.label); e.classList.toggle("picked", b.up); e.classList.toggle("done", b.done); } });
   wp.entry.hidden = !W.entry; if (W.entry) focus = wp.input; if (focus && focus !== document.activeElement) focus.focus();
 }
 function wordKey(e) {   // a key in a word game; true if it was used
   const k = e.key.toLowerCase(), m = { arrowdown: 1, arrowright: 1, arrowup: -1, arrowleft: -1 }[k];
+  const at = wb.indexOf(document.activeElement);
+  if (m && at >= 0 && W.buttons[at].card) {   // up and down go to the card above or below
+    const cols = W.buttons[at].cols, to = at + (k === "arrowdown" ? cols : k === "arrowup" ? -cols : m);
+    if (to >= 0 && to < wb.length && (k === "arrowdown" || k === "arrowup" || Math.floor(to / cols) === Math.floor(at / cols))) wb[to].focus(); else { play("bump"); say({ arrowdown: "Bottom row.", arrowup: "Top row.", arrowleft: "Left edge.", arrowright: "Right edge." }[k], true); }
+    return true;
+  }
   if (m) { const l = [...document.querySelectorAll("#main button")].filter(b => b.offsetParent), i = l.indexOf(document.activeElement); l[(i + m + l.length) % l.length].focus(); return true; }
   if (e.repeat) return false;
   if (k === "r") runWords([{ say: W.tell() }]); else if (k === "h") runWords(W.hint()); else if (k === "c" && W.id === "clique") runWords(W.press("check")); else if (k === "n") runWords(W.press("next"));
