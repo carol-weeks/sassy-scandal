@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: every sound effect and tune is made here, by a small
+// Sassy Scandal: every sound effect and tune is made here, by a small
 // synthesizer, at 48,000 samples a second in stereo. The Linux app saves them
 // as 24-bit WAV files; the phone and Windows app plays them with Web Audio.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3). All tunes are original.

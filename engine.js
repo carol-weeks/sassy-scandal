@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: makes the 2,400 puzzles and plays them. No screen, no sound and no speech here:
+// Sassy Scandal: makes the 2,400 puzzles and plays them. No screen, no sound and no speech here:
 // every action gives back a list of events ({ sound, pan, say }), and the apps play them.
 // "say" is a list of pieces: plain words, or { l: "CAT" } for letters read out one by one.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.5.0";
+var VERSION = "1.6.0";
 var PER_LEVEL = 800;
 var LEVELS = {
   easy: { name: "Easy", size: 8, count: 6, min: 3, max: 6, dirs: [[0, 1], [1, 0]], how: "Words go across and down." },
