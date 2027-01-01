@@ -1,1 +1,1 @@
-{ "name": "sassy-searches", "productName": "Sassy Searches", "version": "1.3.0", "description": "1,200 word searches for blind and sighted players", "main": "main.js", "license": "AGPL-3.0-or-later" }
+{ "name": "sassy-searches", "productName": "Sassy Searches", "version": "1.4.0", "description": "2,400 word searches for blind and sighted players", "main": "main.js", "license": "AGPL-3.0-or-later" }

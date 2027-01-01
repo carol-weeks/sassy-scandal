@@ -13,7 +13,7 @@ for (const t of TIMELINES) { nodup(t.events.map(e => e.year), t.theme); for (con
 for (const [n, l, f] of [["clique", PILES], ["fib", FIBS], ["first", TIMELINES], ["clue", CLUES], ["number", NUMBERS], ["passport", ORIGINS], ["saying", SAYINGS, s => SAYING_THEME[s[0]]], ...LEVEL_IDS.map(k => ["points", TRIVIA[k], t => t.about])]) { const t = l.map(f || (x => x.theme)); t.forEach((x, i) => assert(x, n + " has no theme: " + JSON.stringify(l[i]).slice(0, 80))); assert(new Set(t).size >= WORD_GAME[n].rounds, n + " has too few themes"); }
 let games = 0; const text = new Set(), stars = {};
 for (const g of WORD_GAMES) for (const l of LEVEL_IDS) for (let i = 0; i < 60; i++) {
-  const save = i % 20 ? last : newSave(); var last = save; const rng = makeRng(i * 977 + games), mode = ["good", "bad", "wild"][i % 3], W = new WordGame(g.id, l, { save, sass: i % 2 === 0, rng });
+  const save = i % 20 ? last : newSave(); var last = save; const rng = makeRng(i * 977 + games), mode = ["good", "bad", "wild"][i % 3], W = new WordGame(g.id, l, { save, sass: i % 2 === 0, rng, n: i % 3 ? 1 + Math.floor(rng() * 800) : 0 });
   const hear = ev => { for (const e of ev) if (e.say) { assert(!/undefined|NaN|null|\[object|  |misss|guesss|\.\.|\. \./.test(e.say.trim()), e.say); text.add(e.say); } }; hear(W.intro());
   for (let steps = 0; !W.over; steps++) {
     assert(steps < 8000, "never ends " + g.id); hear([{ say: W.tell() }]); nodup(W.buttons.map(b => b.label), g.id + " buttons"); assert(W.entry || W.buttons.length); assert(W.points >= 0);
@@ -34,11 +34,18 @@ for (const g of WORD_GAMES) for (const l of LEVEL_IDS) for (let i = 0; i < 60; i
   assert.equal(W.used.length, g.rounds); nodup(W.used, g.id + " themes in one game"); games++; const spec = gameResult(save, W, null); assert(!/undefined|NaN/.test(JSON.stringify(spec))); assert(save.games[g.id][l].plays >= 1);
   if (mode === "good") assert.equal(W.result.stars, 3, g.id); if (mode === "bad") assert(W.result.stars < 3, g.id + l); stars[W.result.stars] = (stars[W.result.stars] || 0) + 1; if (W.id !== "points") assert(W.points <= W.most, g.id + " too many points");
 }
-// Nothing comes twice until everything has been used.
-{ const s = newSave(), W = { save: s, rng: makeRng(5), fresh: WordGame.prototype.fresh }, got = []; for (let i = 0; i < 36; i++) got.push(...W.fresh("x", 36, 1)); nodup(got, "fresh"); assert.equal(W.fresh("x", 36, 3).length, 3); }
+// 800 puzzles on each level of each game: all different, no theme twice in one, and every question gets a fair number of turns.
+for (const g of WORD_GAMES) for (const l of LEVEL_IDS) {
+  const plan = gamePlan(g.id, l), [list, theme] = gameDeck(g.id, l), uses = new Map(list.map(x => [x, 0])), sets = plan.map(p => p.map(x => list.indexOf(x)).sort().join()); assert.equal(plan.length, 800); nodup(sets, g.id + l + " puzzles");
+  for (const p of plan) { assert.equal(p.length, g.rounds); nodup(p.map(theme), "themes"); p.forEach(x => uses.set(x, uses.get(x) + 1)); } const c = [...uses.values()], avg = 800 * g.rounds / list.length; assert(Math.min(...c) > avg * 0.5 && Math.max(...c) < avg * 2, g.id + l + " turns " + Math.min(...c) + " to " + Math.max(...c));
+  // The same number gives the same puzzle, whoever plays it.
+  const a = new WordGame(g.id, l, { save: newSave(), n: 417, rng: makeRng(1) }), b = new WordGame(g.id, l, { save: newSave(), n: 417, rng: makeRng(2) }), bag = W => JSON.stringify([W.theme, W.prompt, (W.deck || []).map(x => x.word).sort(), (W.cards || []).slice().sort(), (W.choices || []).slice().sort(), (W.events || []).map(x => x.what).sort()]); assert.equal(bag(a), bag(b));
+}
+// Stars for each puzzle, and the stars from before 1.4 stay.
+{ const s = fixSave({ games: { fib: { easy: { s: 2, best: 11, plays: 3 } } }, themes: 2 }); assert.equal(gameStars(s), 2); const W = new WordGame("fib", "easy", { save: s, rng: makeRng(3) }); assert.equal(W.n, 1); while (!W.over) W.press(W.phase === "told" ? "next" : "c" + W.choices.indexOf(W.answer)); assert.equal(gameStars(s), 5); assert.equal(gameStars(fixSave(JSON.parse(JSON.stringify(s)))), 5); assert.equal(gameCount(s, "fib", "easy"), 1); assert.equal(nextGame(s, "fib", "easy", 0), 2); assert.equal(new WordGame("fib", "easy", { save: s }).n, 2); }
 console.log("GAMES OK", games, "games played, stars", JSON.stringify(stars), text.size, "different things said");
 // Numbers the way the voice says them.
 (0, eval)(fs.readFileSync(path.join(__dirname, "../www/voice.js"), "utf8").replace('"use strict";', "").replace("var SassyVoice", "globalThis.SassyVoice"));
-for (const [a, b] of [["It is 168.", "It is one hundred and sixty-eight."], ["It is 1,440.", "It is one thousand, four hundred and forty."], ["It was made in the year 1920.", "It was made in the year nineteen twenty."], ["It is 100.", "It is one hundred."], ["It is 2,000.", "It is two thousand."], ["It is 1,005.", "It is one thousand and five."], ["the 1800s, then", "the eighteen hundreds, then"], ["250,000 and 1,000,000", "two hundred and fifty thousand and 1,000,000"], ["1,200 puzzles, 24 hours", "twelve hundred puzzles, 24 hours"]])
+for (const [a, b] of [["It is 168.", "It is one hundred and sixty-eight."], ["It is 1,440.", "It is one thousand, four hundred and forty."], ["It was made in the year 1920.", "It was made in the year nineteen twenty."], ["It is 100.", "It is one hundred."], ["It is 2,000.", "It is two thousand."], ["It is 1,005.", "It is one thousand and five."], ["the 1800s, then", "the eighteen hundreds, then"], ["250,000 and 1,000,000", "two hundred and fifty thousand and 1,000,000"], ["2,400 puzzles, 24 hours", "twenty-four hundred puzzles, 24 hours"]])
   assert.equal(SassyVoice.pieces([a], false).map(p => p.text).join(" ").replace(/[.!]$/, ""), b.replace(/[.!]$/, ""));
 console.log("NUMBERS OK");

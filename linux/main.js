@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Sassy Searches for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
-// 1,200 word searches for blind and sighted players. The puzzles, pages, sounds and letters are
+// 2,400 word searches for blind and sighted players. The puzzles, pages, sounds and letters are
 // shared with the phone, Windows and web app (in ../www).
 imports.gi.versions.Gtk = "3.0";
 imports.gi.versions.Gdk = "3.0";
@@ -362,9 +362,9 @@ class Win {
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const t = G.p.grid[r][c], e = cr.textExtents(t), [x, y] = at(r, c), on = focus && hc && r === G.r && c === G.c; cr.setSourceRGB(...(on ? [0, 0, 0] : hc ? [1, 1, 1] : [0.16, 0.06, 0.2])); cr.moveTo(x - e.width / 2 - e.xBearing, y + s * 0.2); cr.showText(t); }
   }
   // ---- a word or trivia game
-  startWords(id, level) {
+  startWords(id, level, n) {
     this.stopGame();
-    const W = new NS.WordGame(id, level, { save: this.save(), sass: this.settings.sass });
+    const W = new NS.WordGame(id, level, { save: this.save(), sass: this.settings.sass, n: n });
     this.spots = [0, 1].map(() => { const w = new Gtk.DrawingArea({ can_focus: false, height_request: 1 }); w.get_accessible().set_role(Atk.Role.LABEL); return w; }); this.spot = 0;
     this.wStatus = this.label(""); this.wPrompt = this.label("", "big"); this.wLines = this.label(""); this.wGrid = new Gtk.Grid({ row_spacing: 8, column_spacing: 8, column_homogeneous: true });
     const [box, e] = this.entry("Your _guess:"); this.wEntry = e; this.wBox = new Gtk.Box({ spacing: 8 }); this.wBox.pack_start(box, true, true, 0);
@@ -374,7 +374,7 @@ class Win {
     this.page("words", W.title, [this.wStatus, this.wPrompt, this.wLines, ...this.spots, this.wGrid, this.wBox, row]);
     this.backFn = () => this.leaveWords(); this.W = W; this.wBtns = []; this.cardAt = 0; this.audio.music(null); this.refreshWords(); this.runWords(W.intro());
   }
-  leaveWords() { const id = this.W ? this.W.id : null; this.stopGame(); if (id) this.open("game", id); else this.open("games"); }
+  leaveWords() { const w = this.W; this.stopGame(); if (w) this.open("gamelevel", w.id, w.level); else this.open("games"); }
   runWords(evs) {
     const W = this.W; if (!W) return; let first = true;
     if (W.over) { for (const e of evs) if (e.sound) this.audio.play(e.sound); this.persist(); this.show(NS.gameResult(this.save(), W, !!this.user), ["result"]); return; }
@@ -544,7 +544,7 @@ function selfTest(w) {
         if (w.pageId !== "result") fail("no result"); if (g.id === "fib" && l === "easy") shot("g_result"); n++;
       }
       w.settings.speech = false; w.startWords("match", "easy"); w.wBtns[1].grab_focus(); w.wBtns[1].clicked(); if (!focusName().includes("Card 2, " + w.W.deck[1].word)) fail("reader on cards: " + focusName()); w.wordKey("Down"); if (w.win.get_focus() !== w.wBtns[5]) fail("arrows after the reader"); w.wBtns[5].clicked(); if (!/match/.test(focusName())) fail("reader on the second card: " + focusName()); w.settings.speech = true; w.leaveWords();
-      w.settings.speech = false; w.startWords("saying", "medium"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "game") fail("leave words");
+      w.settings.speech = false; w.startWords("saying", "medium"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "gamelevel") fail("leave words");
       w.startGame("easy", 9); const v = w.G.left()[0]; w.run(w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1))); w.leaveGame(); if (w.pageId !== "level") fail("leave"); w.startGame("easy", 9); if (!w.G.again) fail("started puzzle not kept"); w.leaveGame();
     } else {
       w.accountPage(); w.settingsPage(); shot("settings"); w.helpPage(); w.newPlayerPage(true); w.signInPage(); shot("signin");

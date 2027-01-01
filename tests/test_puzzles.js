@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Builds and plays every one of the 1,200 puzzles: node tests/test_puzzles.js
+// Builds and plays every one of the 2,400 puzzles: node tests/test_puzzles.js
 const fs = require("fs"), path = require("path"), assert = require("assert"), crypto = require("crypto");
 const src = ["words.js", "engine.js", "pages.js", "facts.js", "games.js"].filter(f => fs.existsSync(path.join(__dirname, "../www", f))).map(f => fs.readFileSync(path.join(__dirname, "../www", f), "utf8").replace('"use strict";', "")).join("\n");
 (0, eval)(src);
-{ // 1,200 puzzles, 1,200 themes, and no two word lists that are nearly the same on one level.
-  const all = LEVEL_IDS.flatMap(l => PUZZLE_THEMES[l].map(t => ({ l, t }))), names = new Set(all.map(x => x.t.topic.toLowerCase())); assert.equal(all.length, 1200); assert.equal(names.size, 1200, "a theme comes twice"); assert.equal(new Set(all.map(x => x.t.title.toLowerCase())).size, 1200);
-  for (const l of LEVEL_IDS) { assert.equal(PUZZLE_THEMES[l].length, 400); const w = PUZZLE_THEMES[l].map((_, i) => new Set(pickWords(l, i + 1))); w.forEach((a, i) => { for (let j = 0; j < i; j++) { let same = 0; for (const x of a) if (w[j].has(x)) same++; assert(same < a.size * 0.8, "too alike: " + themeOf(l, i + 1).title + " and " + themeOf(l, j + 1).title); } }); }
+{ // 2,400 puzzles, 2,400 themes, and no two word lists that are nearly the same on one level.
+  const all = LEVEL_IDS.flatMap(l => PUZZLE_THEMES[l].map(t => ({ l, t }))), names = new Set(all.map(x => x.t.topic.toLowerCase())); assert.equal(all.length, 2400); assert.equal(names.size, 2400, "a theme comes twice"); assert.equal(new Set(all.map(x => x.t.title.toLowerCase())).size, 2400);
+  for (const l of LEVEL_IDS) { assert.equal(PUZZLE_THEMES[l].length, 800); const w = PUZZLE_THEMES[l].map((_, i) => new Set(pickWords(l, i + 1))); w.forEach((a, i) => { for (let j = 0; j < i; j++) { let same = 0; for (const x of a) if (w[j].has(x)) same++; assert(same < a.size * 0.8, "too alike: " + themeOf(l, i + 1).title + " and " + themeOf(l, j + 1).title); } }); }
   const old = fixSave({ done: { easy: { 1: { s: 3, t: 9 } } }, now: { "easy 2": { found: ["CAT"] } }, seen: { fib: [1] } }); assert(old.done.easy[1].s === 3 && !old.now["easy 2"] && !old.seen.fib && old.themes === 2);
 }
 const hash = crypto.createHash("sha256"), grids = new Set(), lists = new Set(); let slow = 0;
@@ -32,7 +32,7 @@ for (const lev of LEVEL_IDS) {
     G.left().forEach((w, i) => { const er = w.r + w.dr * (w.w.length - 1), ec = w.c + w.dc * (w.w.length - 1), [a, b, c, d] = i % 2 ? [w.r, w.c, er, ec] : [er, ec, w.r, w.c]; G.r = a; G.c = b; said(G.mark()); G.r = c; G.c = d; G0 += 1000; const t = said(G.mark()); assert(t.includes("Found " + w.show), t); });
     assert(G.over); assert.equal(save.done[lev][n].s, n % 3 ? 3 : 2); assert(!save.now[lev + " " + n]);
   }
-  assert.equal(count, 400); console.log(L.name, count, "puzzles, directions", JSON.stringify(dirs));
+  assert.equal(count, 800); console.log(L.name, count, "puzzles, directions", JSON.stringify(dirs));
 }
 // Coming back to a started puzzle, jumping, edges, sloppy fingers.
 { const s = newSave(), G = new Game("easy", 1, { save: s, sass: true }), w = G.p.words[0]; G.choose(w.r, w.c, w.r + w.dr * (w.w.length - 1), w.c + w.dc * (w.w.length - 1)); G.pause();
@@ -43,7 +43,7 @@ for (const lev of LEVEL_IDS) {
 if (typeof PAGES !== "undefined") {
   const s = newSave(); s.done.easy[1] = { s: 3, t: 61 }; s.now["medium 3"] = { found: ["X"], hints: 0, secs: 4 }; s.last = ["medium", 3];
   const seen = new Set(), todo = [["home"], ["help"]];
-  while (todo.length) { const g = todo.pop(), k = JSON.stringify(g); if (seen.has(k)) continue; seen.add(k); const p = PAGES[g[0]](s, ...g.slice(1)); assert(p.title && p.say && p.buttons.length, k); assert(!/undefined|NaN|\[object/.test(JSON.stringify(p)), k); for (const b of p.buttons) { assert(b.label); if (b.go) todo.push(b.go); if (b.game) assert(WORD_GAME[b.game[0]] && LEVELS[b.game[1]]); if (b.play) assert(LEVELS[b.play[0]] && b.play[1] >= 1 && b.play[1] <= 400, k); } if (p.back) todo.push(p.back); }
+  while (todo.length) { const g = todo.pop(), k = JSON.stringify(g); if (seen.has(k)) continue; seen.add(k); const p = PAGES[g[0]](s, ...g.slice(1)); assert(p.title && p.say && p.buttons.length, k); assert(!/undefined|NaN|\[object/.test(JSON.stringify(p)), k); for (const b of p.buttons) { assert(b.label); if (b.go) todo.push(b.go); if (b.game) assert(WORD_GAME[b.game[0]] && LEVELS[b.game[1]] && b.game[2] >= 1 && b.game[2] <= 800); if (b.play) assert(LEVELS[b.play[0]] && b.play[1] >= 1 && b.play[1] <= 800, k); } if (p.back) todo.push(p.back); }
   console.log(seen.size, "pages open");
 }
 const h = hash.digest("hex").slice(0, 16), file = path.join(__dirname, "puzzles.hash");

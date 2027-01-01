@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: makes the 1,200 puzzles and plays them. No screen, no sound and no speech here:
+// Sassy Searches: makes the 2,400 puzzles and plays them. No screen, no sound and no speech here:
 // every action gives back a list of events ({ sound, pan, say }), and the apps play them.
 // "say" is a list of pieces: plain words, or { l: "CAT" } for letters read out one by one.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.3.0";
-var PER_LEVEL = 400;
+var VERSION = "1.4.0";
+var PER_LEVEL = 800;
 var LEVELS = {
   easy: { name: "Easy", size: 8, count: 6, min: 3, max: 6, dirs: [[0, 1], [1, 0]], how: "Words go across and down." },
   medium: { name: "Medium", size: 11, count: 9, min: 4, max: 10, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]], how: "Words go across, down and on a slant, always from left to right or top to bottom." },
@@ -28,7 +28,7 @@ function backwards(s) { return s.split("").reverse().join(""); }
 
 // ---- Which theme and which words -----------------------------------------------------------------
 // Every puzzle has a theme of its own. They are mixed, so that neighbors are not alike.
-var PUZZLE_THEMES = {}; LEVEL_IDS.forEach(function (l) { PUZZLE_THEMES[l] = shuffled(MORE_THEMES[l], makeRng(seedOf("themes " + l))); });
+var PUZZLE_THEMES = {}; LEVEL_IDS.forEach(function (l) { PUZZLE_THEMES[l] = shuffled(MORE_THEMES[l], makeRng(seedOf("themes " + l))).concat(shuffled(NEW_THEMES[l], makeRng(seedOf("new themes " + l)))); });
 function themeOf(level, n) { return PUZZLE_THEMES[level][n - 1]; }
 function themeText(T) { return T.title === T.topic ? T.title : T.title + ", " + T.topic; }
 function pickWords(level, n) {
@@ -121,12 +121,14 @@ function fixSave(s) {
   for (var k in d) if (s[k] === undefined || s[k] === null && k !== "last" && k !== "lastGame") s[k] = d[k];
   LEVEL_IDS.forEach(function (l) { if (!s.done[l]) s.done[l] = {}; });
   if (s.last && !(LEVELS[s.last[0]] && s.last[1] >= 1 && s.last[1] <= PER_LEVEL)) s.last = null;
+  // Before 1.4 a game had one score for each level. Those stars are kept as they were.
+  for (var g in s.games) for (var v in s.games[g]) { var r = s.games[g][v]; if (!r.d) { r.o = r.s || 0; r.d = {}; } }
   return s;
 }
 function doneCount(save, level) { return Object.keys(save.done[level]).length; }
 function starCount(save, level) { var n = 0; for (var k in save.done[level]) n += save.done[level][k].s; return n; }
 function totalStars(save) { return LEVEL_IDS.reduce(function (n, l) { return n + starCount(save, l); }, 0) + gameStars(save); }
-function gameStars(save) { var n = 0; for (var g in save.games) for (var l in save.games[g]) n += save.games[g][l].s; return n; }
+function gameStars(save) { var n = 0; for (var g in save.games) for (var l in save.games[g]) { var r = save.games[g][l]; n += r.o || 0; for (var k in r.d || {}) n += r.d[k]; } return n; }
 function nextPuzzle(save, level, after) { for (var i = 0; i < PER_LEVEL; i++) { var n = ((after || 0) + i) % PER_LEVEL + 1; if (!save.done[level][n]) return n; } return 0; }
 function dayKey(date) { var d = date || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function puzzleOfTheDay(date) { var k = dayKey(date), rng = makeRng(seedOf("day " + k)); return [LEVEL_IDS[Math.floor(rng() * 3)], 1 + Math.floor(rng() * PER_LEVEL)]; }
@@ -140,7 +142,7 @@ var SASS = {
   last: ["One left, and it is sweating.", "Just one more. Do not get cocky.", "One word to go. Finish it with style."],
   finish: ["Somebody bring this genius a crown.", "You cleaned out the whole grid. Leave some for the rest of us.", "I would say I am surprised, but I am not.", "That puzzle is going to need a nap.", "Take a bow, superstar.", "Every last one. The letters want a rematch.", "Smart and fabulous. That is just unfair.", "Done and done. Fix your crown and carry on."],
   hinted: ["A little help never hurt anybody.", "You had help, but I will keep your secret.", "You finished, and that is what counts."],
-  hello: ["I have twelve hundred puzzles and plenty of opinions.", "The words are hiding. They are not very good at it.", "Sharpen your eyes, your ears or your fingers, whichever you brought.", "Go on, pick one. I do not have all day. Actually, I do."]
+  hello: ["I have twenty-four hundred word searches and plenty of opinions.", "The words are hiding. They are not very good at it.", "Sharpen your eyes, your ears or your fingers, whichever you brought.", "Go on, pick one. I do not have all day. Actually, I do."]
 };
 
 // ---- Playing ------------------------------------------------------------------------------------------------------

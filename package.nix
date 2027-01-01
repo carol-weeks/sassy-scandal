@@ -13,7 +13,7 @@ let
   joeConfig = fetchurl { url = "${voices}/joe/medium/en_US-joe-medium.onnx.json"; hash = "sha256-m5GmUgkP+opJ42Vpr6msyOrSs6IqlQ6ObKEZFPPoXVY="; };
 in stdenv.mkDerivation {
   pname = "sassy-searches";
-  version = "1.3.0";
+  version = "1.4.0";
   # The Windows and Android build folders are large and not needed here.
   src = lib.cleanSourceWith {
     src = lib.cleanSource ./.;
@@ -58,7 +58,7 @@ in stdenv.mkDerivation {
     $out/libexec/sassy-searches-voices --check $out/share/sassy-searches/voices/kristin.onnx $out/share/sassy-searches/voices/joe.onnx
   '';
   meta = {
-    description = "Sassy Searches: 1,200 word searches and nine word and trivia games, for blind and sighted players";
+    description = "Sassy Searches: 2,400 word searches and nine word and trivia games, for blind and sighted players";
     license = lib.licenses.agpl3Plus;
     mainProgram = "sassy-searches";
     platforms = lib.platforms.linux;
