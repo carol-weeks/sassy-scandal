@@ -1,0 +1,52 @@
+# Sassy Searches
+
+Word searches with attitude, for blind and sighted players.
+
+- **1,200 puzzles**: 400 easy, 400 medium and 400 challenging, on 100 topics, with almost 3,000 different words. All of them are open from the start.
+- **Easy**: 6 words in 8 rows and 8 columns. Words go across and down.
+- **Medium**: 9 words in 11 rows and 11 columns. Words also go on a slant.
+- **Challenging**: 13 words in 14 rows and 14 columns. Words go in all eight directions, backwards too.
+- **With your ears**: every letter is spoken as you move. Type a letter to jump to it. Hear a whole row, column or slanting line, forwards or backwards, or all the letters around you.
+- **With your eyes**: drag across a word, or click its first and last letter. Found words get a color and are crossed out. High contrast and large text are in Settings.
+- **With a screen reader or braille**: turn the app's voice off with F2, and every letter and message goes to your screen reader.
+- **Three hints for each word**: where it starts, which way it goes, and the word itself.
+- **Sassy comments** when you find a word, miss one or finish. You can turn them off.
+- **Puzzle of the day**, stars, best times, and puzzles that wait for you where you stopped.
+- **Natural voices**: two Piper voices, Kristin and Joe, on Linux, Windows and Android, without the internet. The web page uses recorded letters and the voice of the device.
+- **Sign in and save progress**, with several players and optional passwords. Everything stays on your own device.
+
+## Install
+
+Downloads are on the releases page.
+
+- **Windows:** SassySearches-Setup.exe
+- **Android:** SassySearches.apk
+- **Linux and Sona:** download SassySearches-Linux-Installer.sh, then run `bash SassySearches-Linux-Installer.sh`
+- **Any web browser, iPhone too:** https://sona-groop.github.io/sassy-searches/
+
+## Keys in a puzzle
+
+- Arrow keys: move one letter.
+- Space or Enter: pick the first letter of a word, then the last one. Either end can be first.
+- A to Z: jump to the next one of that letter. With Shift, the one before.
+- 1 row, 2 column, 3 slanting down, 4 slanting up. The same number again reads it backwards.
+- 5 letters around you, 6 where am I, 7 words left, 8 hint, 9 help for the keys, 0 spell a word.
+- Home, End, Page Up, Page Down: the ends of the row and the column.
+- Backspace: let go of the first letter. Escape: leave, and keep what you found.
+- F1 help, F2 the app's voice, F3 sounds, F4 music.
+
+## Build it yourself
+
+- **Linux and Sona:** `bash scripts/build-linux.sh`, or `nix-build`
+- **Windows:** `nix-shell -p curl unzip zip nsis librsvg imagemagick python3 gnutar bzip2 --run windows/build.sh`
+- **Android:** `cd mobile/android && nix-shell sdk.nix --run ./build.sh`
+
+## Tests
+
+`node tests/test_puzzles.js` builds and plays all 1,200 puzzles and opens every page. `electron tests/web_smoke.js` checks the web app.
+
+`www/words.js` holds the topics, and `www/engine.js` makes the puzzles from them, always the same way on every device. Sounds are 24-bit, 48,000 Hz stereo, made by `www/sounds.js`. `VOICES.md` lists the voices and the other free parts.
+
+## License
+
+Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU Affero General Public License, version 3 or later. See `LICENSE`.
