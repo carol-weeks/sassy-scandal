@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Sassy Scandal icon: a letter grid with a found word, and sunglasses. Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later. -->
+  <rect width="256" height="256" rx="48" fill="#5b1a6e"/>
+  <rect x="26" y="92" width="204" height="138" rx="20" fill="#fff6e9"/>
+  <rect x="34" y="138" width="188" height="44" rx="22" fill="#ffb84d"/>
+  <g font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="32" text-anchor="middle" fill="#3a0f48">
+    <text x="58" y="129">Q</text><text x="94" y="129">M</text><text x="130" y="129">E</text><text x="166" y="129">K</text><text x="200" y="129">U</text>
+    <text x="58" y="172">S</text><text x="94" y="172">A</text><text x="130" y="172">S</text><text x="166" y="172">S</text><text x="200" y="172">Y</text>
+    <text x="58" y="215">T</text><text x="94" y="215">O</text><text x="130" y="215">R</text><text x="166" y="215">N</text><text x="200" y="215">D</text>
+  </g>
+  <path d="M40 36 H216 L210 48 Q206 84 172 84 Q142 84 136 52 H120 Q114 84 84 84 Q50 84 46 48 Z" fill="#ff5fa8"/>
+  <path d="M58 47 H110 Q106 74 84 74 Q62 74 58 47 Z M146 47 H198 Q194 74 172 74 Q150 74 146 47 Z" fill="#2a0a35"/>
+  <path d="M68 52 L80 52 L72 64 Z M156 52 L168 52 L160 64 Z" fill="#ffffff" opacity="0.7"/>
+</svg>

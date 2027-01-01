@@ -1,0 +1,57 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Sassy Scandal. Copyright (C) 2026 Carol and Josh (jhdrummer3). */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; font-size: 18px; background: #fbf4fb; color: #291033; }
+body.big { font-size: 24px; }
+main { padding: 12px 16px 100px; max-width: 980px; margin: 0 auto; }
+h1 { font-size: 1.6em; margin: 0.3em 0; }
+h1:focus { outline: none; }
+.big { font-size: 1.25em; font-weight: bold; }
+button, select, input { font: inherit; }
+button { display: block; width: 100%; margin: 8px 0; padding: 14px; background: #ffffff; color: #291033; border: 3px solid #7a2a8f; border-radius: 16px; text-align: left; cursor: pointer; }
+button:focus-visible, button:hover { background: #ffe7a3; outline: 4px solid #1c71d8; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row button { width: auto; flex: 1 1 180px; margin: 0; }
+#side .row { margin: 10px 0; }
+#side .row button { flex-basis: 120px; padding: 10px; text-align: center; }
+h2 { font-size: 1.15em; margin: 8px 0; }
+#board { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+#side { flex: 1 1 260px; min-width: 0; }
+#grid { position: relative; flex: 0 1 min(100%, 78vh); width: min(100%, 78vh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); background: #fff; border: 3px solid #7a2a8f; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; container-type: inline-size; }
+#grid:focus { outline: 4px solid #1c71d8; outline-offset: 2px; }
+#grid svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#grid line { stroke-width: 0.8; stroke-linecap: round; opacity: 0.8; }
+.f0 { stroke: #ffc75c; } .f1 { stroke: #9ee09e; } .f2 { stroke: #fcb0d1; } .f3 { stroke: #9ed4fa; } .f4 { stroke: #d9c2fa; } .f5 { stroke: #fae673; } .f6 { stroke: #8fe6d9; } .f7 { stroke: #fabd9e; }
+#grid line.pick { stroke: #f06fb0; opacity: 0.55; }
+button.cell { position: relative; display: block; margin: 0; padding: 0; min-width: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; font-weight: bold; font-size: calc(58cqw / var(--n)); line-height: 1; color: #291033; }
+button.cell:hover { background: transparent; outline: none; }
+#grid:focus .cell.here, button.cell:focus-visible { background: transparent; outline: 4px solid #1c71d8; outline-offset: -3px; }
+#words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+button.word { margin: 0; padding: 8px; text-align: center; overflow-wrap: anywhere; }
+button.word.done { text-decoration: line-through; opacity: 0.75; border-style: dashed; }
+summary { padding: 12px 4px; font-weight: bold; cursor: pointer; }
+label { display: block; margin: 10px 0; }
+input[type=text], input[type=password], select { width: 100%; padding: 12px; border: 2px solid #7a2a8f; border-radius: 10px; }
+input[type=checkbox] { width: 1.4em; height: 1.4em; vertical-align: middle; }
+input[type=range] { width: 100%; }
+.pagetext { white-space: pre-wrap; line-height: 1.5; }
+#status { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; padding: 10px 16px; background: #f0dcf3; border-top: 2px solid #7a2a8f; max-height: 30vh; overflow: auto; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.cards button { margin: 0; padding: 14px 6px; text-align: center; overflow-wrap: anywhere; }
+.cards.four { grid-template-columns: repeat(4, 1fr); }
+.cards.four button { min-height: 64px; padding: 6px 2px; font-size: 0.95em; }
+.cards.four button.done { border-style: dashed; }
+@media (max-width: 620px) { .cards.four button { font-size: 0.78em; hyphens: auto; } }
+.cards .whole { grid-column: 1 / -1; }
+button.picked { background: #ffb84d; text-decoration: underline; border-style: double; border-width: 5px; }
+[hidden] { display: none; }
+body.contrast { background: #000; color: #fff; }
+body.contrast button { background: #000; color: #ff0; border-color: #ff0; }
+body.contrast button:focus-visible { background: #ff0; color: #000; }
+body.contrast #status { background: #000; color: #fff; border-color: #ff0; }
+body.contrast #grid { background: #000; border-color: #ff0; }
+body.contrast button.cell { color: #fff; background: transparent; }
+body.contrast #grid line { stroke: #0a7f9c; opacity: 1; }
+body.contrast #grid line.pick { stroke: #a08c00; }
+body.contrast #grid:focus .cell.here, body.contrast button.cell:focus-visible { background: #ff0; color: #000; outline-color: #ff0; }
+body.contrast button.picked { background: #ff0; color: #000; }
