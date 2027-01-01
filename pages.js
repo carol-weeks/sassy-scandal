@@ -16,23 +16,26 @@ var HELP_KEYS = [
 ];
 function starsText(d) { return d ? plural(d.s, "star") : ""; }
 function puzzleButton(save, level, n, withLevel) {
-  var T = THEMES[topicOf(level, n)], d = save.done[level][n], w = save.now[level + " " + n];
-  return { label: (withLevel ? LEVELS[level].name + " " : "") + n + ". " + T.title + ", " + T.topic + (d ? ". Done, " + starsText(d) : "") + (w ? ". Started, " + w.found.length + " of " + LEVELS[level].count + " found" : ""), play: [level, n] };
+  var T = themeOf(level, n), d = save.done[level][n], w = save.now[level + " " + n];
+  return { label: (withLevel ? LEVELS[level].name + " " : "") + n + ". " + themeText(T) + (d ? ". Done, " + starsText(d) : "") + (w ? ". Started, " + w.found.length + " of " + LEVELS[level].count + " found" : ""), play: [level, n] };
 }
+// Every puzzle by the first letter of its theme.
+var THEME_LETTERS = {}; LEVEL_IDS.forEach(function (l) { for (var n = 1; n <= PER_LEVEL; n++) { var c = themeOf(l, n).topic.charAt(0).toUpperCase(); (THEME_LETTERS[c] || (THEME_LETTERS[c] = [])).push([l, n]); } });
+for (var c0 in THEME_LETTERS) THEME_LETTERS[c0].sort(function (a, b) { return themeOf(a[0], a[1]).topic.toLowerCase() < themeOf(b[0], b[1]).topic.toLowerCase() ? -1 : 1; });
 var PAGES = {
   home: function (save, user, greet) {
     var b = [], day = puzzleOfTheDay(), last = save.last, today = save.days.indexOf(dayKey()) >= 0;
-    if (last && save.now[last[0] + " " + last[1]]) b.push({ label: "Keep going: " + LEVELS[last[0]].name + " " + last[1] + ", " + THEMES[topicOf(last[0], last[1])].title, desc: save.now[last[0] + " " + last[1]].found.length + " of " + LEVELS[last[0]].count + " words found", play: last });
+    if (last && save.now[last[0] + " " + last[1]]) b.push({ label: "Keep going: " + LEVELS[last[0]].name + " " + last[1] + ", " + themeOf(last[0], last[1]).title, desc: save.now[last[0] + " " + last[1]].found.length + " of " + LEVELS[last[0]].count + " words found", play: last });
     LEVEL_IDS.forEach(function (l) { b.push({ label: LEVELS[l].name, desc: doneCount(save, l) + " of " + PER_LEVEL + " puzzles done", go: ["level", l] }); });
     b.push({ label: "Word and trivia games", desc: "Eight games with a fact after every answer", go: ["games"] });
-    b.push({ label: "Puzzle of the day", desc: today ? "Done for today" : LEVELS[day[0]].name + ", " + THEMES[topicOf(day[0], day[1])].title, play: day });
-    b.push({ label: "Choose by topic", desc: "100 topics, from A to Z", go: ["topics"] }, { label: "My scores", go: ["scores"] }, { label: "How to play", go: ["help"] }, { label: "Settings", act: "settings" }, { label: "Sign in and save progress", act: "account" }, { label: user ? "Sign out" : "Back to the start", act: "signin" });
+    b.push({ label: "Puzzle of the day", desc: today ? "Done for today" : LEVELS[day[0]].name + ", " + themeOf(day[0], day[1]).title, play: day });
+    b.push({ label: "Choose by theme", desc: "1,200 themes, from A to Z", go: ["topics"] }, { label: "My scores", go: ["scores"] }, { label: "How to play", go: ["help"] }, { label: "Settings", act: "settings" }, { label: "Sign in and save progress", act: "account" }, { label: user ? "Sign out" : "Back to the start", act: "signin" });
     var hi = (greet ? greet + " " : "") + SASS.hello[Math.floor(Math.random() * SASS.hello.length)];
     return { title: "Sassy Searches" + (user ? ": " + user : ""), lines: [hi, "You have " + plural(totalStars(save), "star") + "."], buttons: b, say: hi + " You have " + plural(totalStars(save), "star") + ". Choose Easy, Medium or Challenging word searches, or Word and trivia games.", music: "strut" };
   },
   level: function (save, l) {
     var L = LEVELS[l], n = nextPuzzle(save, l), b = [], t = L.how + " Each puzzle has " + L.count + " words in " + L.size + " rows and " + L.size + " columns. You have done " + doneCount(save, l) + " of " + PER_LEVEL + ".";
-    if (n) b.push({ label: "Play the next one: " + n + ", " + THEMES[topicOf(l, n)].title, desc: THEMES[topicOf(l, n)].topic, play: [l, n] });
+    if (n) b.push({ label: "Play the next one: " + n + ", " + themeOf(l, n).title, desc: themeOf(l, n).topic === themeOf(l, n).title ? "" : themeOf(l, n).topic, play: [l, n] });
     var left = []; for (var i = 1; i <= PER_LEVEL; i++) if (!save.done[l][i] && i !== n) left.push(i);
     if (left.length) b.push({ label: "Surprise me", desc: "A puzzle you have not done", play: [l, left[Math.floor(Math.random() * left.length)]] });
     for (var a = 1; a <= PER_LEVEL; a += 20) { var k = 0; for (i = a; i < a + 20; i++) if (save.done[l][i]) k++; b.push({ label: "Puzzles " + a + " to " + (a + 19), desc: k ? k + " of 20 done" : "", go: ["list", l, a] }); }
@@ -47,15 +50,17 @@ var PAGES = {
     return { title: LEVELS[l].name + " puzzles " + a + " to " + (a + 19), lines: [], buttons: b, say: LEVELS[l].name + " puzzles " + a + " to " + (a + 19) + ". Pick one.", back: ["level", l], music: "strut" };
   },
   topics: function (save) {
-    var order = THEMES.map(function (_t, i) { return i; }).sort(function (a, b) { return THEMES[a].topic.toLowerCase() < THEMES[b].topic.toLowerCase() ? -1 : 1; });
-    return { title: "Topics", lines: ["100 topics from A to Z. Each one has 12 puzzles."], buttons: order.map(function (i) {
-      var k = 0; LEVEL_IDS.forEach(function (l) { for (var p = 1; p <= 4; p++) if (save.done[l][puzzleFor(l, i, p)]) k++; });
-      return { label: THEMES[i].topic.charAt(0).toUpperCase() + THEMES[i].topic.slice(1), desc: THEMES[i].title + (k ? ", " + k + " of 12 done" : ""), go: ["topic", i] };
-    }).concat([{ label: "Back", go: ["home"] }]), say: "100 topics, from A to Z. Each one has 12 puzzles.", back: ["home"], music: "strut" };
+    var t = "1,200 themes, a different one for every puzzle. Choose the first letter.";
+    return { title: "Themes", lines: [t], buttons: Object.keys(THEME_LETTERS).sort().map(function (c) {
+      var l = THEME_LETTERS[c], k = l.filter(function (x) { return save.done[x[0]][x[1]]; }).length;
+      return { label: c, desc: plural(l.length, "theme") + (k ? ", " + k + " done" : ""), go: ["topic", c, 0] };
+    }).concat([{ label: "Back", go: ["home"] }]), say: t, back: ["home"], music: "strut" };
   },
-  topic: function (save, i) {
-    var b = []; LEVEL_IDS.forEach(function (l) { for (var p = 1; p <= 4; p++) b.push(puzzleButton(save, l, puzzleFor(l, i, p), true)); });
-    return { title: THEMES[i].title, lines: ["Topic: " + THEMES[i].topic + "."], buttons: b.concat([{ label: "Back", go: ["topics"] }]), say: THEMES[i].title + ". " + THEMES[i].topic + ". Four easy, four medium and four challenging puzzles.", back: ["topics"], music: "strut" };
+  topic: function (save, c, from) {
+    var l = THEME_LETTERS[c], b = l.slice(from, from + 30).map(function (x) { var p = puzzleButton(save, x[0], x[1]), T = themeOf(x[0], x[1]); p.label = T.topic.charAt(0).toUpperCase() + T.topic.slice(1) + ". " + LEVELS[x[0]].name + " " + x[1] + p.label.slice((x[1] + ". " + themeText(T)).length); return p; });
+    if (from + 30 < l.length) b.push({ label: "More themes with " + c, go: ["topic", c, from + 30] });
+    if (from) b.push({ label: "Earlier themes with " + c, go: ["topic", c, from - 30] });
+    return { title: "Themes with " + c, lines: [plural(l.length, "theme") + "."], buttons: b.concat([{ label: "Back", go: ["topics"] }]), say: "Themes with " + c + ". " + plural(l.length, "theme") + ". Pick one.", back: ["topics"], music: "strut" };
   },
   scores: function (save) {
     var lines = LEVEL_IDS.map(function (l) { return LEVELS[l].name + ": " + doneCount(save, l) + " of " + PER_LEVEL + " puzzles done, " + plural(starCount(save, l), "star") + "."; });
@@ -63,7 +68,7 @@ var PAGES = {
     return { title: "My scores", lines: lines, buttons: [{ label: "Back", go: ["home"] }], say: lines.join(" "), back: ["home"], music: "strut" };
   },
   help: function (save, start) {
-    var lines = ["Every puzzle is a square full of letters. Words on one topic are hiding in it. Find them all.", { head: "With your eyes" }, "Drag from the first letter of a word to the last one with a finger or the mouse. Or click the first letter, and then the last one.",
+    var lines = ["Every puzzle is a square full of letters. Words on one theme are hiding in it. Every puzzle has its own theme. Find them all.", { head: "With your eyes" }, "Drag from the first letter of a word to the last one with a finger or the mouse. Or click the first letter, and then the last one.",
       { head: "With your ears and the keyboard" }].concat(HELP_KEYS, [{ head: "With a phone screen reader" }, "Swipe through the letters. Double tap the first letter of a word, and then the last one. The buttons under the letters read whole lines to you.",
       { head: "The word and trivia games" }, "Tab or the arrow keys move through the answers, and Enter chooses. The numbers 1 to 9 choose an answer too. R repeats everything, N goes on, C checks a group, and H gives a hint in Break Up the Clique. Nothing is timed.", { head: "Who talks" }, "The app reads everything with its own voice. If you would rather hear your screen reader, or read in braille, press F2 to turn the app's voice off. Then your screen reader gets every letter and every message.",
       { head: "Hints" }, "The first hint tells you where a word starts, the second which way it goes, and the third gives you the word. Without hints you earn three stars.",
@@ -79,7 +84,7 @@ function resultSpec(save, G, user) {
   if (R.daily) lines.push("That was the puzzle of the day.");
   lines.push("You have done " + doneCount(save, G.level) + " of " + PER_LEVEL + " " + LEVELS[G.level].name.toLowerCase() + " puzzles.");
   if (!user) lines.push("You are a guest, so this is not saved. Choose Sign in and save progress to keep it.");
-  if (n) b.push({ label: "Next puzzle: " + LEVELS[G.level].name + " " + n + ", " + THEMES[topicOf(G.level, n)].title, desc: THEMES[topicOf(G.level, n)].topic, play: [G.level, n] });
+  if (n) b.push({ label: "Next puzzle: " + LEVELS[G.level].name + " " + n + ", " + themeOf(G.level, n).title, desc: themeOf(G.level, n).topic === themeOf(G.level, n).title ? "" : themeOf(G.level, n).topic, play: [G.level, n] });
   b.push({ label: "Play this one again", play: [G.level, G.n] }, { label: "More " + LEVELS[G.level].name.toLowerCase() + " puzzles", go: ["level", G.level] });
   if (!user) b.push({ label: "Sign in and save progress", act: "account" });
   b.push({ label: "Home", go: ["home"] });

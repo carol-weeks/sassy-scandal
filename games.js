@@ -12,7 +12,7 @@ var WORD_GAMES = [
   { id: "number", name: "Close, Honey", rounds: 5, about: "Guess the number. I say higher or lower.", how: "Type a number and press Enter. I tell you higher or lower. Coming close is good enough, and the sooner the better." },
   { id: "passport", name: "Passport Words", rounds: 8, about: "Where in the world did this word come from?", how: "English borrows words from everybody, and never gives them back. Choose the language that gave us this word." },
   { id: "saying", name: "Say What?", rounds: 8, about: "What old sayings really mean.", how: "You hear an old saying. Choose what it means." },
-  { id: "points", name: "Put Your Points on It", rounds: 8, about: "Trivia. You decide how sure you are.", how: "You start with 100 points. First you hear only the subject. Decide how many points to put on it, and then answer. Right, and you win them. Wrong, and you lose them." }
+  { id: "points", name: "Put Your Points on It", rounds: 8, about: "Trivia. You decide how sure you are.", how: "You start with 100 points. First you hear only the theme. Decide how many points to put on it, and then answer. Right, and you win them. Wrong, and you lose them." }
 ];
 var WORD_GAME = {}; WORD_GAMES.forEach(function (g) { WORD_GAME[g.id] = g; });
 var EASIER = { easy: "Easy", medium: "Medium", challenging: "Challenging" };
@@ -28,8 +28,6 @@ var GAME_LEVEL = {
 };
 // Meanings that are too much alike to be offered together.
 var ALIKE = [["once in a blue moon", "when pigs fly"], ["spill the beans", "let the cat out of the bag"], ["a piece of cake", "pass with flying colors", "a dime a dozen"], ["add fuel to the fire", "make a mountain out of a molehill"], ["under the weather", "feel like a fish out of water"], ["bite the bullet", "burn the midnight oil"], ["turn over a new leaf", "bury the hatchet"], ["barking up the wrong tree", "make a mountain out of a molehill"]];
-// Topics for the clique game, in families: never two from one family. Numbers are places in THEMES.
-var FAMILIES = [[0, 1, 2, 3, 4], [7, 8, 9, 12, 13, 16, 17], [20, 22], [23], [46], [47], [37, 38, 39], [41], [43], [44], [52, 53, 54], [56, 58, 59], [60, 62], [65], [66], [67, 68], [72, 73], [75], [79, 80, 81], [82], [90], [92], [93], [94], [70]];
 var RIGHT_WORDS = ["Right!", "Yes, honey!", "That is it!", "Correct, and so stylish.", "You knew that? Of course you did.", "Right on the money."];
 var WRONG_WORDS = ["Nope.", "Not that one, sugar.", "Sorry, darling.", "Good guess. Wrong, but good."];
 var RIGHT_PLAIN = ["Right!"], WRONG_PLAIN = ["Not that one."];
@@ -55,43 +53,44 @@ WordGame.prototype = {
     else left = shuffled(left, this.rng);
     left = left.slice(0, n); left.forEach(function (i) { if (seen.indexOf(i) < 0) seen.push(i); }); return left;
   },
-  status: function () { return "Round " + (this.round + 1) + " of " + this.info.rounds + ". " + plural(this.points, "point") + "."; },
+  // The next card, always from a theme that this game has not had. Cards nobody has seen come first.
+  themed: function (key, list, themeOfCard) {
+    var used = this.used || (this.used = []), t = themeOfCard || function (x) { return x.theme; }, seen = this.save.seen[key] || [], open = function (i) { return used.indexOf(t(list[i])) < 0; };
+    var all = list.map(function (_x, i) { return i; }).filter(open), unseen = all.filter(function (i) { return seen.indexOf(i) < 0; });
+    var at; if (unseen.length) at = this.fresh(key, list.length, 1, open)[0]; else { at = this.any(all); this.save.seen[key] = seen.filter(function (i) { return !open(i) || i === at; }); }
+    this.theme = t(list[at]); used.push(this.theme); return list[at];
+  },
+  status: function () { return "Round " + (this.round + 1) + " of " + this.info.rounds + ". Theme: " + this.theme + ". " + plural(this.points, "point") + "."; },
   deal: function () {
     var me = this, l = this.level, k = { easy: 0, medium: 1, challenging: 2 }[l], i, n; this.lines = []; this.entry = false; this.tried = {}; this.miss = 0; this.phase = "ask";
     if (this.id === "clique") {
-      var size = k ? 4 : 3, groups = k === 2 ? 4 : 3, picks = null;
-      while (!picks) {
-        var fams = shuffled(FAMILIES, this.rng).slice(0, groups), ts = fams.map(function (f) { return me.any(f); });
-        var lists = ts.map(function (t) { return shuffled(ONLY_HERE[t], me.rng).filter(function (w) { return lettersOf(w).length <= 11; }).slice(0, size); });
-        if (lists.every(function (x) { return x.length === size; })) picks = ts.map(function (t, j) { return { topic: THEMES[t].topic, words: lists[j].map(capitals), done: false }; });
-      }
+      var size = k ? 4 : 3, groups = k === 2 ? 4 : 3, pile = this.themed("pile", PILES);
+      var picks = shuffled(pile.groups, this.rng).slice(0, groups).map(function (g) { return { topic: g.topic, words: shuffled(g.words, me.rng).slice(0, size).map(capitals), done: false }; });
       this.groups = picks; this.size = size; this.picked = []; this.named = []; this.chances = 4; this.most += groups * 2; this.cards = shuffled([].concat.apply([], picks.map(function (g) { return g.words; })), this.rng);
       this.prompt = groups + " groups of " + size + " words are hiding here."; this.lay();
     } else if (this.id === "fib") {
-      n = 3 + k; var f = FIBS[this.fresh("fib", FIBS.length, 1)[0]]; this.answer = f[0]; this.more = "The truth: " + f[1]; this.most += 2;
-      this.ask("Which one is the fib?", [f[0]].concat(this.fresh("truth", TRUTHS.length, n - 1).map(function (x) { return TRUTHS[x]; })));
+      n = 3 + k; var f = this.themed("fibs", FIBS); this.answer = f.fib; this.more = "The truth: " + f.more; this.most += 2;
+      this.ask("Which one is the fib?", [f.fib].concat(shuffled(f.truths, this.rng).slice(0, n - 1)));
     } else if (this.id === "passport") {
-      var w = ORIGINS[this.fresh("passport", ORIGINS.length, 1)[0]], langs = []; ORIGINS.forEach(function (o) { if (langs.indexOf(o.from) < 0 && o.from !== w.from && w.not.indexOf(o.from) < 0) langs.push(o.from); });
+      var w = this.themed("passport", ORIGINS), langs = []; ORIGINS.forEach(function (o) { if (langs.indexOf(o.from) < 0 && o.from !== w.from && w.not.indexOf(o.from) < 0) langs.push(o.from); });
       this.answer = w.from; this.more = titleCase(w.word) + " comes from " + w.from + ". " + w.story; this.most += 2; this.ask("Which language gave us the word " + w.word + "?", [w.from].concat(shuffled(langs, this.rng).slice(0, [2, 3, 5][k])));
     } else if (this.id === "saying") {
-      var s = SAYINGS[this.fresh("saying", SAYINGS.length, 1)[0]], near = [s[0]]; ALIKE.forEach(function (a) { if (a.indexOf(s[0]) >= 0) near = near.concat(a); });
+      var s = this.themed("saying", SAYINGS, function (x) { return SAYING_THEME[x[0]]; }), near = [s[0]]; ALIKE.forEach(function (a) { if (a.indexOf(s[0]) >= 0) near = near.concat(a); });
       this.answer = titleCase(s[1]); this.more = titleCase(s[0]) + " means " + s[1] + ". " + s[2]; this.most += 2;
       var others = []; shuffled(SAYINGS, this.rng).forEach(function (x) { if (near.indexOf(x[0]) >= 0 || ALIKE.some(function (a) { return a.indexOf(x[0]) >= 0 && others.some(function (o) { return a.indexOf(o[0]) >= 0; }); })) return; others.push(x); });
       this.ask(titleCase(s[0]) + ". What does that mean?", [this.answer].concat(others.slice(0, [2, 3, 5][k]).map(function (x) { return titleCase(x[1]); })));
     } else if (this.id === "clue") {
-      if (!this.queue) this.queue = this.fresh("clue", CLUES.length, this.info.rounds);
-      var c = CLUES[this.queue[this.round]]; this.card = c; this.shown = 1; this.worth = 5; this.most += 5; this.answer = c.answer;
+      var c = this.themed("clue", CLUES); this.card = c; this.shown = 1; this.worth = 5; this.most += 5; this.answer = c.answer;
       this.choices = shuffled([c.answer].concat(shuffled(CLUES.filter(function (x) { return x.kind === c.kind && x !== c; }), this.rng).slice(0, [3, 5, 8][k]).map(function (x) { return x.answer; })), this.rng);
       this.prompt = { person: "Who am I?", place: "Where am I?", animal: "What animal am I?", thing: "What am I?" }[c.kind]; this.clueButtons();
     } else if (this.id === "first") {
-      n = [3, 4, 6][k]; var gap = [60, 20, 4][k], span = k === 2 ? 90 : 9999, list = null;
-      while (!list) { list = []; var a = this.any(EVENTS).year; shuffled(EVENTS, this.rng).forEach(function (e) { if (list.length < n && Math.abs(e.year - a) <= span && list.every(function (x) { return Math.abs(x.year - e.year) >= gap; })) list.push(e); }); if (list.length < n || list.some(function (x) { return x.what === (me.lastFirst || ""); })) list = null; }
-      this.events = list; this.order = list.slice().sort(function (x, y) { return x.year - y.year; }); this.lastFirst = this.order[0].what; this.put = []; this.most += n; this.worth = n; this.prompt = "What came first?"; this.eventButtons();
+      n = [3, 4, 6][k]; var gap = [60, 20, 4][k], line = this.themed("timeline", TIMELINES).events, list = [];
+      while (list.length < n) { list = []; shuffled(line, this.rng).forEach(function (e) { if (list.length < n && list.every(function (x) { return Math.abs(x.year - e.year) >= gap; })) list.push(e); }); }
+      this.events = list; this.order = list.slice().sort(function (x, y) { return x.year - y.year; }); this.put = []; this.most += n; this.worth = n; this.prompt = "What came first?"; this.eventButtons();
     } else if (this.id === "number") {
-      this.card = NUMBERS[this.fresh("number", NUMBERS.length, 1)[0]]; this.tries = [8, 7, 6][k]; this.most += 5; this.entry = true; this.prompt = this.card.q; this.buttons = []; this.guesses = 0;
+      this.card = this.themed("number", NUMBERS); this.tries = [8, 7, 6][k]; this.most += 5; this.entry = true; this.prompt = this.card.q; this.buttons = []; this.guesses = 0;
     } else {
-      if (!this.queue) this.queue = this.fresh("points " + l, TRIVIA[l].length, this.info.rounds);
-      this.card = TRIVIA[l][this.queue[this.round]]; this.phase = "bet"; this.prompt = "The subject is " + this.card.about.toLowerCase() + ". How many points do you put on it?";
+      this.card = this.themed("trivia " + l, TRIVIA[l], function (x) { return x.about; }); this.phase = "bet"; this.prompt = "How many points do you put on it?";
       this.buttons = [10, 25, 50].filter(function (x) { return x <= me.points || x === 10; }).concat(this.points > 50 ? [this.points] : []).map(function (x) { return { id: "bet" + x, label: x === me.points && x > 50 ? "All " + x + " of them" : x + " points" }; });
     }
   },
@@ -113,7 +112,7 @@ WordGame.prototype = {
     if (this.entry) return t + "Type a number. " + plural(this.tries - this.guesses, "guess").replace("guesss", "guesses") + " left.";
     return t + this.buttons.map(function (b, i) { return (i + 1) + ": " + b.label + (/[.!?]$/.test(b.label) ? "" : "."); }).join(" ") + (this.id === "points" && this.phase === "bet" ? " You have " + plural(me.points, "point") + "." : "");
   },
-  intro: function () { return [{ say: this.title + ". " + this.info.how + " " + this.tell() }]; },
+  intro: function () { return [{ say: this.title + ". " + this.info.how + " Theme: " + this.theme + ". " + this.tell() }]; },
   // The round is over. The fact is read, and then it waits: nobody is rushed.
   told: function (sound, words, fact) {
     this.phase = "told"; this.entry = false; this.lines = [words, fact].filter(Boolean); if (fact) this.learned.push(this.recap(fact));
@@ -193,12 +192,9 @@ WordGame.prototype = {
     return [{ sound: "fanfare" }];
   }
 };
-// Words that are on one topic's list only, so a word never fits two groups.
-var ONLY_HERE = (function () { var n = {}; THEMES.forEach(function (t) { t.words.forEach(function (w) { n[w] = (n[w] || 0) + 1; }); }); return THEMES.map(function (t) { return t.words.filter(function (w) { return n[w] === 1; }); }); })();
-
 // ---- Pages
 PAGES.games = function (save) {
-  return { title: "Word and trivia games", lines: ["Eight games, three levels each. There is no clock, and you learn something after every answer."], buttons: WORD_GAMES.map(function (g) { var s = save.games[g.id], n = 0; for (var k in s || {}) n += s[k].s; return { label: g.name, desc: g.about + (n ? " " + plural(n, "star") + " of 9." : ""), go: ["game", g.id] }; }).concat([{ label: "Back", go: ["home"] }]), say: "Word and trivia games. Eight games, and no clock. Pick one.", back: ["home"], music: "strut" };
+  return { title: "Word and trivia games", lines: ["Eight games, three levels each. Every round has its own theme. There is no clock, and you learn something after every answer."], buttons: WORD_GAMES.map(function (g) { var s = save.games[g.id], n = 0; for (var k in s || {}) n += s[k].s; return { label: g.name, desc: g.about + (n ? " " + plural(n, "star") + " of 9." : ""), go: ["game", g.id] }; }).concat([{ label: "Back", go: ["home"] }]), say: "Word and trivia games. Eight games, and no clock. Pick one.", back: ["home"], music: "strut" };
 };
 PAGES.game = function (save, id) {
   var g = WORD_GAME[id], s = save.games[id] || {};

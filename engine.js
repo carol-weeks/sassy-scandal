@@ -4,11 +4,11 @@
 // "say" is a list of pieces: plain words, or { l: "CAT" } for letters read out one by one.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.1.0";
+var VERSION = "1.2.0";
 var PER_LEVEL = 400;
 var LEVELS = {
   easy: { name: "Easy", size: 8, count: 6, min: 3, max: 6, dirs: [[0, 1], [1, 0]], how: "Words go across and down." },
-  medium: { name: "Medium", size: 11, count: 9, min: 4, max: 8, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]], how: "Words go across, down and on a slant, always from left to right or top to bottom." },
+  medium: { name: "Medium", size: 11, count: 9, min: 4, max: 10, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]], how: "Words go across, down and on a slant, always from left to right or top to bottom." },
   challenging: { name: "Challenging", size: 14, count: 13, min: 5, max: 12, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]], how: "Words go in all eight directions, backwards too." }
 };
 var LEVEL_IDS = ["easy", "medium", "challenging"];
@@ -26,22 +26,20 @@ function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
 function lettersOf(w) { return w.toUpperCase().replace(/[^A-Z]/g, ""); }
 function backwards(s) { return s.split("").reverse().join(""); }
 
-// ---- Which topic and which words ------------------------------------------------------------------
-// Puzzles 1 to 100 use every topic once, 101 to 200 once more with other words, and so on.
-function topicOf(level, n) { return ((n - 1) * 37 + LEVEL_IDS.indexOf(level) * 31) % THEMES.length; }
-function partOf(n) { return Math.floor((n - 1) / THEMES.length) + 1; }
-function puzzleFor(level, topic, part) { for (var i = 1; i <= THEMES.length; i++) if (topicOf(level, i) === topic) return (part - 1) * THEMES.length + i; return 0; }
-function pickWords(level, topic, part) {
-  var L = LEVELS[level], pool = THEMES[topic].words.filter(function (w) { var n = lettersOf(w).length; return n >= L.min && n <= L.max; });
-  var rng = makeRng(seedOf("words " + level + topic)), line = [], out = [];
-  for (var p = 1; p <= part; p++) {
+// ---- Which theme and which words -----------------------------------------------------------------
+// Every puzzle has a theme of its own. They are mixed, so that neighbors are not alike.
+var PUZZLE_THEMES = {}; LEVEL_IDS.forEach(function (l) { PUZZLE_THEMES[l] = shuffled(MORE_THEMES[l], makeRng(seedOf("themes " + l))); });
+function themeOf(level, n) { return PUZZLE_THEMES[level][n - 1]; }
+function themeText(T) { return T.title === T.topic ? T.title : T.title + ", " + T.topic; }
+function pickWords(level, n) {
+  var L = LEVELS[level], out, rng = makeRng(seedOf("words " + level + n));
+  for (var guard = 0; guard < 200; guard++) {
     out = [];
-    for (var guard = 0; out.length < L.count && guard < 400; guard++) {
-      if (!line.length) line = shuffled(pool, rng);
-      // The first word in the line that does not hide inside another one.
-      var at = line.findIndex(function (w) { var a = lettersOf(w), b = backwards(a); return out.every(function (o) { var c = lettersOf(o); return c.indexOf(a) < 0 && c.indexOf(b) < 0 && a.indexOf(c) < 0 && b.indexOf(c) < 0; }); });
-      if (at < 0) line = line.concat(shuffled(pool, rng)); else out.push(line.splice(at, 1)[0]);
-    }
+    shuffled(themeOf(level, n).words, rng).forEach(function (w) {   // no word may hide inside another one
+      var a = lettersOf(w), b = backwards(a); if (out.length >= L.count || a.length < L.min || a.length > L.max) return;
+      if (out.every(function (o) { var c = lettersOf(o); return c.indexOf(a) < 0 && c.indexOf(b) < 0 && a.indexOf(c) < 0 && b.indexOf(c) < 0; })) out.push(w);
+    });
+    if (out.length === L.count) break;
   }
   return out;
 }
@@ -107,18 +105,19 @@ function tryGrid(level, words, rng) {
   return null;
 }
 function makePuzzle(level, n) {
-  var topic = topicOf(level, n), part = partOf(n), T = THEMES[topic], words = pickWords(level, topic, part), rng = makeRng(seedOf("grid " + level + n)), g = null;
+  var T = themeOf(level, n), words = pickWords(level, n), rng = makeRng(seedOf("grid " + level + n)), g = null;
   for (var i = 0; i < 500 && !g; i++) g = tryGrid(level, words, rng);
   if (!g) throw new Error("no grid for " + level + " " + n);
   g.placed.sort(function (a, b) { return a.show < b.show ? -1 : 1; });
-  return { level: level, n: n, topic: topic, part: part, title: T.title, about: T.topic, size: LEVELS[level].size, grid: g.grid.map(function (r) { return r.join(""); }), words: g.placed };
+  return { level: level, n: n, title: T.title, about: T.topic, size: LEVELS[level].size, grid: g.grid.map(function (r) { return r.join(""); }), words: g.placed };
 }
 
 // ---- What is saved ----------------------------------------------------------------------------------------
 // done.easy[12] = { s: stars, t: best seconds }; now["easy 12"] = a puzzle that was started.
-function newSave() { return { done: { easy: {}, medium: {}, challenging: {} }, now: {}, last: null, found: 0, days: [], games: {}, seen: {}, lastGame: null }; }
+function newSave() { return { done: { easy: {}, medium: {}, challenging: {} }, now: {}, last: null, found: 0, days: [], games: {}, seen: {}, lastGame: null, themes: 2 }; }
 function fixSave(s) {
   var d = newSave(); if (!s || typeof s !== "object") return d;
+  if (!s.themes) { s.now = {}; s.seen = {}; }      // from before 1.2: puzzles that were half done have other words now. Stars stay.
   for (var k in d) if (s[k] === undefined || s[k] === null && k !== "last" && k !== "lastGame") s[k] = d[k];
   LEVEL_IDS.forEach(function (l) { if (!s.done[l]) s.done[l] = {}; });
   if (s.last && !(LEVELS[s.last[0]] && s.last[1] >= 1 && s.last[1] <= PER_LEVEL)) s.last = null;
@@ -168,11 +167,11 @@ Game.prototype = {
   cells: function (w) { var out = []; for (var i = 0; i < w.w.length; i++) out.push([w.r + w.dr * i, w.c + w.dc * i]); return out; },
   isFound: function (r, c) { var me = this; return this.p.words.some(function (w) { return me.found[w.w] && me.cells(w).some(function (x) { return x[0] === r && x[1] === c; }); }); },
   intro: function () {
-    var L = LEVELS[this.level], f = Object.keys(this.found).length, t = [this.title() + ". The topic is " + this.p.about + ". " + L.size + " rows and " + L.size + " columns. " + L.how];
+    var L = LEVELS[this.level], f = Object.keys(this.found).length, t = [this.title() + ". " + (this.p.about === this.p.title ? "" : "The theme is " + this.p.about + ". ") + L.size + " rows and " + L.size + " columns. " + L.how];
     if (this.again) t.push("Welcome back. You already found " + f + " of " + this.p.words.length + ".");
     t.push((this.again ? "Still hiding: " : "Find these " + this.p.words.length + " words: ") + this.left().map(function (w) { return w.show; }).join(", ") + ".");
     t.push("You are at the top left letter."); t.push({ l: this.letter() });
-    return [{ say: t, short: "Topic: " + this.p.about + ". " + plural(this.left().length, "word") + " to find." }];
+    return [{ say: t, short: "Theme: " + this.p.about + ". " + plural(this.left().length, "word") + " to find." }];
   },
   says: function (extra) { var t = [{ l: this.letter() }]; if (this.o.places || extra) t.push("Row " + (this.r + 1) + ", column " + (this.c + 1) + "."); return t; },
   move: function (dr, dc) {

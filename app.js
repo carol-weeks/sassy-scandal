@@ -200,7 +200,7 @@ function startGame(level, n) {
   const ask = (label, fn, desc) => btn(label, () => { if (G) run(fn()); }, desc);
   const ears = el("details", {}, [el("summary", { text: "Buttons that read to you" }), el("div", { cls: "row" }, [ask("Read the row", () => G.line("row"), "Key 1"), ask("Read the column", () => G.line("column"), "Key 2"), ask("Slanting down", () => G.line("down"), "Key 3"), ask("Slanting up", () => G.line("up"), "Key 4"), ask("Letters around me", () => G.around(), "Key 5"), ask("Where am I", () => G.where(), "Key 6"), ask("Words left", () => G.list(), "Key 7"), ask("Spell a word", () => G.spell(), "Key 0")])]);
   ears.open = !!(native && native.isScreenReaderOn && native.isScreenReaderOn());
-  page("play", g.title(), [p_("Topic: " + g.p.about + ". " + LEVELS[level].how), el("div", { id: "board" }, [gridEl, el("div", { id: "side" }, [leftEl, words, el("div", { cls: "row" }, [ask("Hint", () => G.hint(), "Key 8"), btn("How to play", keysHelp, "Key 9"), btn("Leave the puzzle", leaveGame, "Escape. What you found is kept")]), ears])])], gridEl, leaveGame);
+  page("play", g.title(), [p_("Theme: " + g.p.about + ". " + LEVELS[level].how), el("div", { id: "board" }, [gridEl, el("div", { id: "side" }, [leftEl, words, el("div", { cls: "row" }, [ask("Hint", () => G.hint(), "Key 8"), btn("How to play", keysHelp, "Key 9"), btn("Leave the puzzle", leaveGame, "Escape. What you found is kept")]), ears])])], gridEl, leaveGame);
   G = g; music(null); persist(); refresh(); run(G.intro());
 }
 let dragged = 0;
