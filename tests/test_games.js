@@ -29,3 +29,8 @@ for (const g of WORD_GAMES) for (const l of LEVEL_IDS) for (let i = 0; i < 60; i
 // Nothing comes twice until everything has been used.
 { const s = newSave(), W = { save: s, rng: makeRng(5), fresh: WordGame.prototype.fresh }, got = []; for (let i = 0; i < 36; i++) got.push(...W.fresh("x", 36, 1)); nodup(got, "fresh"); assert.equal(W.fresh("x", 36, 3).length, 3); }
 console.log("GAMES OK", games, "games played, stars", JSON.stringify(stars), text.size, "different things said");
+// Numbers the way the voice says them.
+(0, eval)(fs.readFileSync(path.join(__dirname, "../www/voice.js"), "utf8").replace('"use strict";', "").replace("var SassyVoice", "globalThis.SassyVoice"));
+for (const [a, b] of [["It is 168.", "It is one hundred and sixty-eight."], ["It is 1,440.", "It is one thousand, four hundred and forty."], ["It was made in the year 1920.", "It was made in the year nineteen twenty."], ["It is 100.", "It is one hundred."], ["It is 2,000.", "It is two thousand."], ["It is 1,005.", "It is one thousand and five."], ["the 1800s, then", "the eighteen hundreds, then"], ["250,000 and 1,000,000", "two hundred and fifty thousand and 1,000,000"], ["1,200 puzzles, 24 hours", "twelve hundred puzzles, 24 hours"]])
+  assert.equal(SassyVoice.pieces([a], false).map(p => p.text).join(" ").replace(/[.!]$/, ""), b.replace(/[.!]$/, ""));
+console.log("NUMBERS OK");
