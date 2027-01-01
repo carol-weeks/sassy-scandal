@@ -530,7 +530,7 @@ function selfTest(w) {
         for (let i = 0; !W.over; i++) {
           if (i > 300) fail("game never ends " + g.id); if (w.wBtns.length !== W.buttons.length) fail("buttons " + g.id); if (i === 1 || (g.id === "clique" && i === 2)) { if (l === "medium") shot("g_" + g.id); }
           if (W.entry) { if (w.win.get_focus() !== w.wEntry) fail("number field has no focus"); w.wEntry.set_text(String(i % 2 ? W.card.n : 1)); w.wEntry.activate(); }
-          else if (g.id === "clique" && W.phase !== "told") { const q = W.groups.find(x => !x.done); for (const c of q.words) { const b = w.wBtns.find(x => x._b.id === "w" + c); b.grab_focus(); b.clicked(); if (!w.wBtns.find(x => x._b.id === "w" + c).get_active()) fail("card not picked"); } if (l === "medium" && !snapped++) shot("g_clique"); w.wordKey("c"); }
+          else if (g.id === "clique" && !W.warm && W.phase !== "told") { const q = W.groups.find(x => !x.done); for (const c of q.words) { const b = w.wBtns.find(x => x._b.id === "w" + c); b.grab_focus(); b.clicked(); if (!w.wBtns.find(x => x._b.id === "w" + c).get_active()) fail("card not picked"); } if (l === "medium" && !snapped++) shot("g_clique"); w.wordKey("c"); }
           else if (W.phase === "told") { const f = w.win.get_focus(); if (!f || !f._b || f._b.id !== "next") fail("Next has no focus in " + g.id); if (i % 2) f.clicked(); else w.wordKey("n"); }
           else if (g.id === "match") {   // one miss, and then every pair, with the arrows and the buttons
             const d = W.deck, a = d.findIndex(x => !x.done), b = d.findIndex((x, j) => j > a && (i ? x.word === d[a].word : x.word !== d[a].word)), text = j => w.wBtns[j]._text.get_text();
@@ -538,13 +538,13 @@ function selfTest(w) {
             w.wBtns[a].clicked(); if (!text(a).startsWith(d[a].word) || w.win.get_focus() !== w.wBtns[a]) fail("card not flipped"); w.wBtns[b].grab_focus(); w.wBtns[b].clicked(); if (W.phase !== "told" && !text(b).startsWith(d[b].word)) fail("second card");
             if (l === "medium" && i === 3) { w.wBtns[d.findIndex(x => !x.done)].clicked(); shot("g_match"); w.wBtns[d.findIndex(x => !x.done && !x.up)].clicked(); }
           }
-          else if (g.id === "first") { const k = W.buttons.findIndex(b => b.e === W.order[W.put.length]); if (i % 2) w.wordKey(String(k + 1)); else w.wBtns[k].clicked(); }
+          else if (g.id === "first" && !W.warm) { const k = W.buttons.findIndex(b => b.e === W.order[W.put.length]); if (i % 2) w.wordKey(String(k + 1)); else w.wBtns[k].clicked(); }
           else w.wordKey("1"); settle();
         }
         if (w.pageId !== "result") fail("no result"); if (g.id === "fib" && l === "easy") shot("g_result"); n++;
       }
       w.settings.speech = false; w.startWords("match", "easy"); w.wBtns[1].grab_focus(); w.wBtns[1].clicked(); if (!focusName().includes("Card 2, " + w.W.deck[1].word)) fail("reader on cards: " + focusName()); w.wordKey("Down"); if (w.win.get_focus() !== w.wBtns[5]) fail("arrows after the reader"); w.wBtns[5].clicked(); if (!/match/.test(focusName())) fail("reader on the second card: " + focusName()); w.settings.speech = true; w.leaveWords();
-      w.settings.speech = false; w.startWords("saying", "medium"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "gamelevel") fail("leave words");
+      w.settings.speech = false; w.startWords("saying", "medium"); while (w.W.phase !== "told") w.wordKey("1"); if (!focusName().includes("belong to the theme")) fail("reader in the theme round: " + focusName()); w.wordKey("n"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "gamelevel") fail("leave words");
       w.startGame("easy", 9); const v = w.G.left()[0]; w.run(w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1))); w.leaveGame(); if (w.pageId !== "level") fail("leave"); w.startGame("easy", 9); if (!w.G.again) fail("started puzzle not kept"); w.leaveGame();
     } else {
       w.accountPage(); w.settingsPage(); shot("settings"); w.helpPage(); w.newPlayerPage(true); w.signInPage(); shot("signin");

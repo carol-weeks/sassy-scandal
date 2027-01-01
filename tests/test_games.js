@@ -26,18 +26,21 @@ for (const g of WORD_GAMES) for (const l of LEVEL_IDS) for (let i = 0; i < 60; i
       assert(d.filter(c => c.up).length !== 1); assert(W.buttons.every((x, i) => d[i].up || d[i].done || (x.label === "Card " + (i + 1) && x.show === String(i + 1))), "a card shows its word face down"); const miss = mode === "bad" && W.misses < W.pairs * 3 && other >= 0;
       pick("m" + a); assert(d[a].up && d.filter(c => c.up).length === 1); pick("m" + a); assert(d[a].up); pick("m" + (miss ? other : twin)); if (!miss) assert(d[a].done && d[twin].done);
     }
-    else if (g.id === "clique") { const grp = W.groups.find(x => !x.done); if (mode === "good") grp.words.forEach(w => pick("w" + w)); else { W.picked.slice().forEach(w => pick("w" + w)); W.groups.filter(x => !x.done).flatMap(x => x.words.slice(0, 2)).slice(0, W.size).forEach(w => pick("w" + w)); } pick("check"); }
+    else if (g.id === "clique" && !W.warm) { const grp = W.groups.find(x => !x.done); if (mode === "good") grp.words.forEach(w => pick("w" + w)); else { W.picked.slice().forEach(w => pick("w" + w)); W.groups.filter(x => !x.done).flatMap(x => x.words.slice(0, 2)).slice(0, W.size).forEach(w => pick("w" + w)); } pick("check"); }
     else if (W.phase === "bet") pick(W.buttons[W.buttons.length - 1].id);
-    else if (g.id === "first") { const want = W.order[W.put.length]; if (mode === "bad" && rng() < 0.6) pick(W.buttons.find(x => x.e !== want).id); else pick(W.buttons.find(x => x.e === want).id); }
+    else if (g.id === "first" && !W.warm) { const want = W.order[W.put.length]; if (mode === "bad" && rng() < 0.6) pick(W.buttons.find(x => x.e !== want).id); else pick(W.buttons.find(x => x.e === want).id); }
     else { const r = W.choices.indexOf(W.answer); assert(r >= 0); if (mode === "good") pick("c" + r); else pick(W.buttons.find(x => x.id[0] === "c" && x.id !== "c" + r).id); }
   }
   assert.equal(W.used.length, g.rounds); nodup(W.used, g.id + " themes in one game"); games++; const spec = gameResult(save, W, null); assert(!/undefined|NaN/.test(JSON.stringify(spec))); assert(save.games[g.id][l].plays >= 1);
   if (mode === "good") assert.equal(W.result.stars, 3, g.id); if (mode === "bad") assert(W.result.stars < 3, g.id + l); stars[W.result.stars] = (stars[W.result.stars] || 0) + 1; if (W.id !== "points") assert(W.points <= W.most, g.id + " too many points");
 }
 // 800 puzzles on each level of each game: all different, no theme twice in one, and every question gets a fair number of turns.
-for (const g of WORD_GAMES) for (const l of LEVEL_IDS) {
+const names = new Set(); for (const g of WORD_GAMES) for (const l of LEVEL_IDS) {
   const plan = gamePlan(g.id, l), [list, theme] = gameDeck(g.id, l), uses = new Map(list.map(x => [x, 0])), sets = plan.map(p => p.map(x => list.indexOf(x)).sort().join()); assert.equal(plan.length, 800); nodup(sets, g.id + l + " puzzles");
   for (const p of plan) { assert.equal(p.length, g.rounds); nodup(p.map(theme), "themes"); p.forEach(x => uses.set(x, uses.get(x) + 1)); } const c = [...uses.values()], avg = 800 * g.rounds / list.length; assert(Math.min(...c) > avg * 0.5 && Math.max(...c) < avg * 2, g.id + l + " turns " + Math.min(...c) + " to " + Math.max(...c));
+  // A theme of its own for every puzzle in a game.
+  const own = plan.map((_, i) => gameTheme(g.id, l, i + 1)); nodup(own.map(t => t.topic.toLowerCase()), g.id + l + " own themes"); own.forEach(t => { const k = g.id + " " + t.topic.toLowerCase(); assert(!names.has(k), k); names.add(k); });
+  if (g.id !== "match") for (let n = 1; n <= 800; n++) { const W = new WordGame(g.id, l, { save: newSave(), n, rng: makeRng(n) }); assert(W.warm && W.choices.length === { easy: 3, medium: 4, challenging: 5 }[l] && W.choices.includes(W.answer), g.id + l + n); for (const c of W.choices) if (c !== W.answer) assert(!W.own.words.some(w => c.toLowerCase().split(/, | and /).includes(w.toLowerCase())), "a wrong group has a word of the theme: " + c); }
   // The same number gives the same puzzle, whoever plays it.
   const a = new WordGame(g.id, l, { save: newSave(), n: 417, rng: makeRng(1) }), b = new WordGame(g.id, l, { save: newSave(), n: 417, rng: makeRng(2) }), bag = W => JSON.stringify([W.theme, W.prompt, (W.deck || []).map(x => x.word).sort(), (W.cards || []).slice().sort(), (W.choices || []).slice().sort(), (W.events || []).map(x => x.what).sort()]); assert.equal(bag(a), bag(b));
 }
