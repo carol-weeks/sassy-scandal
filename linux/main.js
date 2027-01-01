@@ -320,7 +320,7 @@ class Win {
     this.leftLabel = this.label("", "big"); right.pack_start(this.leftLabel, false, false, 0); right.pack_start(words, false, false, 0);
     for (const b of [this.button("_Hint", () => this.run(this.G.hint()), "Key 8"), this.button("How to _play", () => this.keysHelp(), "Key 9"), this.button("_Leave the puzzle", () => this.leaveGame(), "Escape. What you found is kept")]) right.pack_start(b, false, false, 0);
     const row = new Gtk.Box({ spacing: 16 }); row.pack_start(left, true, true, 0); row.pack_start(right, false, false, 0);
-    this.page("play", G.title(), [this.label("Topic: " + G.p.about + ". " + NS.LEVELS[level].how), row]);
+    this.page("play", G.title(), [this.label("Theme: " + G.p.about + ". " + NS.LEVELS[level].how), row]);
     this.backFn = () => this.leaveGame(); this.area = da; this.drag = null; this.G = G; this.audio.music(null);
     this.persist(); this.quiet = true; this.spots[0].grab_focus(); this.quiet = false; this.refresh(); this.run(G.intro());
   }

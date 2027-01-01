@@ -3,14 +3,16 @@
 const fs = require("fs"), path = require("path"), assert = require("assert"), crypto = require("crypto");
 const src = ["words.js", "engine.js", "pages.js", "facts.js", "games.js"].filter(f => fs.existsSync(path.join(__dirname, "../www", f))).map(f => fs.readFileSync(path.join(__dirname, "../www", f), "utf8").replace('"use strict";', "")).join("\n");
 (0, eval)(src);
-assert.equal(THEMES.length, 100); assert.equal(new Set(THEMES.map(t => t.title)).size, 100);
+{ // 1,200 puzzles, 1,200 themes, and no two word lists that are nearly the same on one level.
+  const all = LEVEL_IDS.flatMap(l => PUZZLE_THEMES[l].map(t => ({ l, t }))), names = new Set(all.map(x => x.t.topic.toLowerCase())); assert.equal(all.length, 1200); assert.equal(names.size, 1200, "a theme comes twice"); assert.equal(new Set(all.map(x => x.t.title.toLowerCase())).size, 1200);
+  for (const l of LEVEL_IDS) { assert.equal(PUZZLE_THEMES[l].length, 400); const w = PUZZLE_THEMES[l].map((_, i) => new Set(pickWords(l, i + 1))); w.forEach((a, i) => { for (let j = 0; j < i; j++) { let same = 0; for (const x of a) if (w[j].has(x)) same++; assert(same < a.size * 0.8, "too alike: " + themeOf(l, i + 1).title + " and " + themeOf(l, j + 1).title); } }); }
+  const old = fixSave({ done: { easy: { 1: { s: 3, t: 9 } } }, now: { "easy 2": { found: ["CAT"] } }, seen: { fib: [1] } }); assert(old.done.easy[1].s === 3 && !old.now["easy 2"] && !old.seen.fib && old.themes === 2);
+}
 const hash = crypto.createHash("sha256"), grids = new Set(), lists = new Set(); let slow = 0;
 for (const lev of LEVEL_IDS) {
   const L = LEVELS[lev], dirs = {}; let count = 0;
-  const topics = {};
   for (let n = 1; n <= PER_LEVEL; n++) {
     const t0 = Date.now(), p = makePuzzle(lev, n); slow = Math.max(slow, Date.now() - t0); count++;
-    topics[p.topic] = (topics[p.topic] || 0) + 1; assert.equal(puzzleFor(lev, p.topic, p.part), n);
     assert.equal(p.words.length, L.count, lev + n); assert.equal(p.grid.length, L.size);
     for (const r of p.grid) assert(/^[A-Z]+$/.test(r) && r.length === L.size);
     for (const w of p.words) {
@@ -20,7 +22,7 @@ for (const lev of LEVEL_IDS) {
       for (let i = 0; i < w.w.length; i++) assert.equal(p.grid[w.r + w.dr * i][w.c + w.dc * i], w.w[i]);
     }
     for (const bad of RUDE) for (const f of findAll(p.grid, bad)) { const cells = [...bad].map((_, i) => (f.r + f.dr * i) + "," + (f.c + f.dc * i)); const own = new Set(p.words.flatMap(w => [...w.w].map((_, i) => (w.r + w.dr * i) + "," + (w.c + w.dc * i)))); assert(cells.every(c => own.has(c)), lev + n + " rude"); if (!p.words.some(w => { const s = new Set([...w.w].map((_, i) => (w.r + w.dr * i) + "," + (w.c + w.dc * i))); return cells.every(c => s.has(c)); })) assert.fail("crossing words are rude: " + lev + n); }
-    const g = p.grid.join(""); assert(!grids.has(g)); grids.add(g); const l = lev + p.topic + p.words.map(w => w.w).join(); assert(!lists.has(l), "same words twice: " + l); lists.add(l); hash.update(g);
+    const g = p.grid.join(""); assert(!grids.has(g)); grids.add(g); const l = p.words.map(w => w.w).join(); assert(!lists.has(l), "same words twice: " + l); lists.add(l); hash.update(g);
     // Play it: half forwards, half from the last letter, one wrong try, one hint on every third puzzle.
     const save = newSave(), G = new Game(lev, n, { save, sass: n % 2 === 0, rng: makeRng(n), now: () => G0 }); var G0 = 1000;
     const said = ev => ev.filter(e => e.say).map(e => { const t = sayText(e.say); assert(!/undefined|NaN|null|  /.test(t.trim()), t); return t; }).join(" ");
@@ -30,7 +32,7 @@ for (const lev of LEVEL_IDS) {
     G.left().forEach((w, i) => { const er = w.r + w.dr * (w.w.length - 1), ec = w.c + w.dc * (w.w.length - 1), [a, b, c, d] = i % 2 ? [w.r, w.c, er, ec] : [er, ec, w.r, w.c]; G.r = a; G.c = b; said(G.mark()); G.r = c; G.c = d; G0 += 1000; const t = said(G.mark()); assert(t.includes("Found " + w.show), t); });
     assert(G.over); assert.equal(save.done[lev][n].s, n % 3 ? 3 : 2); assert(!save.now[lev + " " + n]);
   }
-  assert.equal(count, 400); assert(Object.values(topics).every(v => v === 4)); console.log(L.name, count, "puzzles, directions", JSON.stringify(dirs));
+  assert.equal(count, 400); console.log(L.name, count, "puzzles, directions", JSON.stringify(dirs));
 }
 // Coming back to a started puzzle, jumping, edges, sloppy fingers.
 { const s = newSave(), G = new Game("easy", 1, { save: s, sass: true }), w = G.p.words[0]; G.choose(w.r, w.c, w.r + w.dr * (w.w.length - 1), w.c + w.dc * (w.w.length - 1)); G.pause();

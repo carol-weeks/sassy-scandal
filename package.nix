@@ -13,7 +13,7 @@ let
   joeConfig = fetchurl { url = "${voices}/joe/medium/en_US-joe-medium.onnx.json"; hash = "sha256-m5GmUgkP+opJ42Vpr6msyOrSs6IqlQ6ObKEZFPPoXVY="; };
 in stdenv.mkDerivation {
   pname = "sassy-searches";
-  version = "1.1.0";
+  version = "1.2.0";
   # The Windows and Android build folders are large and not needed here.
   src = lib.cleanSourceWith {
     src = lib.cleanSource ./.;
