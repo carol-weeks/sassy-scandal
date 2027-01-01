@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Searches: eight word and trivia games. No clock in any of them, and a little fact after every answer.
+// Sassy Searches: nine word and trivia games. No clock in any of them, and a little fact after every answer.
 // Like the puzzles, they only give back events ({ sound, say }); both apps draw prompt, lines and buttons.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
 var WORD_GAMES = [
+  { id: "match", name: "Matching Cards", rounds: 1, about: "Flip two cards at a time and find the same word twice.",
+    how: "All the cards are face down, four in a row, and every word is on two of them. Flip one card, and then another. If the words are the same, you keep the pair. If not, both turn face down again when you flip the next card, so remember where they were. Use the arrow keys to move, and Enter or Space to flip." },
   { id: "clique", name: "Break Up the Clique", rounds: 3, about: "Find the hidden groups in a pile of words.",
     how: "A pile of words, and every word belongs to a secret group. Pick the words that go together, then press Check. You may miss four times. Hint tells you the name of a group." },
   { id: "fib", name: "Spot the Fib", rounds: 8, about: "Strange but true facts, and one fib.", how: "All but one of these are true, even the strange ones. Find the fib." },
@@ -16,7 +18,9 @@ var WORD_GAMES = [
 ];
 var WORD_GAME = {}; WORD_GAMES.forEach(function (g) { WORD_GAME[g.id] = g; });
 var EASIER = { easy: "Easy", medium: "Medium", challenging: "Challenging" };
+var PAIRS = { easy: 6, medium: 8, challenging: 12 };
 var GAME_LEVEL = {
+  match: { easy: "Six pairs, 12 cards.", medium: "Eight pairs, 16 cards.", challenging: "Twelve pairs, 24 cards." },
   clique: { easy: "Three groups of three words.", medium: "Three groups of four words.", challenging: "Four groups of four words." },
   fib: { easy: "Three facts, and a second try.", medium: "Four facts, one try.", challenging: "Five facts, one try." },
   clue: { easy: "Four answers to choose from.", medium: "Six answers to choose from.", challenging: "Nine answers to choose from." },
@@ -60,10 +64,15 @@ WordGame.prototype = {
     var at; if (unseen.length) at = this.fresh(key, list.length, 1, open)[0]; else { at = this.any(all); this.save.seen[key] = seen.filter(function (i) { return !open(i) || i === at; }); }
     this.theme = t(list[at]); used.push(this.theme); return list[at];
   },
-  status: function () { return "Round " + (this.round + 1) + " of " + this.info.rounds + ". Theme: " + this.theme + ". " + plural(this.points, "point") + "."; },
+  status: function () { return (this.info.rounds > 1 ? "Round " + (this.round + 1) + " of " + this.info.rounds + ". " : "") + "Theme: " + this.theme + ". " + plural(this.points, "point") + "."; },
   deal: function () {
     var me = this, l = this.level, k = { easy: 0, medium: 1, challenging: 2 }[l], i, n; this.lines = []; this.entry = false; this.tried = {}; this.miss = 0; this.phase = "ask";
-    if (this.id === "clique") {
+    if (this.id === "match") {
+      // The words come from the theme of a word search, another one each time.
+      n = PAIRS[l]; var T = this.themed("match " + l, MORE_THEMES[l], function (x) { return x.title; }), two = shuffled(T.words, this.rng).slice(0, n).map(capitals);
+      this.deck = shuffled(two.concat(two), this.rng).map(function (w) { return { word: w, up: false, done: false }; }); this.pairs = n; this.got = 0; this.misses = 0; this.most = n * 3;
+      this.prompt = n + " pairs are hiding in " + n * 2 + " cards."; this.layCards();
+    } else if (this.id === "clique") {
       var size = k ? 4 : 3, groups = k === 2 ? 4 : 3, pile = this.themed("pile", PILES);
       var picks = shuffled(pile.groups, this.rng).slice(0, groups).map(function (g) { return { topic: g.topic, words: shuffled(g.words, me.rng).slice(0, size).map(capitals), done: false }; });
       this.groups = picks; this.size = size; this.picked = []; this.named = []; this.chances = 4; this.most += groups * 2; this.cards = shuffled([].concat.apply([], picks.map(function (g) { return g.words; })), this.rng);
@@ -103,11 +112,30 @@ WordGame.prototype = {
     this.lines = this.groups.filter(function (g) { return g.done; }).map(function (g) { return titleCase(g.topic) + ": " + g.words.join(", ") + "."; }).concat(this.named.length ? ["Hint: one group is " + this.named.join(", and one is ") + "."] : []);
     this.buttons = left.map(function (w) { var on = me.picked.indexOf(w) >= 0; return { id: "w" + w, label: w, on: on, toggle: true }; }); this.buttons.push({ id: "check", label: "Check my group" });
   },
+  // ---- Matching Cards. A card keeps its place and its number all the time.
+  layCards: function () {
+    var left = this.pairs - this.got; this.lines = [plural(left, "pair") + " left. " + plural(this.got + this.misses, "turn") + " so far."];
+    this.buttons = this.deck.map(function (c, i) { var w = c.up || c.done; return { id: "m" + i, card: true, cols: 4, up: c.up, done: c.done, label: "Card " + (i + 1) + (w ? ": " + c.word : "") + (c.done ? ", matched" : ""), show: w ? c.word + (c.done ? ", matched" : "") : String(i + 1) }; });
+  },
+  flip: function (i) {
+    var c = this.deck[i], up = this.deck.filter(function (x) { return x.up; }), name = "Card " + (i + 1) + ", " + c.word + ".";
+    if (c.done) return [{ sound: "bump" }, { say: name + " You already matched that one." }];
+    if (up.length === 1 && c.up) return [{ sound: "bump" }, { say: name + " It is face up already. Flip another one." }];
+    if (up.length !== 1) { up.forEach(function (x) { x.up = false; }); c.up = true; this.layCards(); return [{ sound: "mark" }, { say: name }]; }
+    var o = up[0], at = this.deck.indexOf(o) + 1;
+    if (o.word !== c.word) { c.up = true; this.misses++; this.score(); this.layCards(); return [{ sound: "wrong" }, { say: name + " No match. Card " + at + " is " + o.word + "." }]; }
+    o.up = false; o.done = c.done = true; this.got++; this.score(); var left = this.pairs - this.got;
+    if (!left) return this.told("right", name + " " + this.yes() + " That is every pair, in " + plural(this.got + this.misses, "turn") + ".", "");
+    this.layCards(); return [{ sound: "right" }, { say: name + " " + this.yes() + " It matches card " + at + ". " + plural(left, "pair") + " left." }];
+  },
+  // Three points for a pair. As many misses as there are pairs are free, and after that each one costs a point.
+  score: function () { this.points = Math.max(this.got, this.got * 3 - Math.max(0, this.misses - this.pairs)); },
   groupOf: function (w) { return this.groups.filter(function (g) { return g.words.indexOf(w) >= 0; })[0]; },
   // What is said when a round begins, or again with R.
   tell: function () {
     var t = this.prompt + " " + (this.lines.length ? this.lines.join(" ") + " " : ""), me = this;
     if (this.phase === "told") return t + "Press Next.";
+    if (this.id === "match") { var open = this.buttons.filter(function (b) { return b.up; }); return t + "The cards are in rows of four." + (open.length ? " Face up: " + open.map(function (b) { return b.label; }).join(", and ") + "." : ""); }
     if (this.id === "clique") return t + "The words are: " + this.buttons.filter(function (b) { return b.toggle; }).map(function (b) { return b.label; }).join(", ") + "." + (this.picked.length ? " You picked " + this.picked.join(", ") + "." : "") + " " + plural(this.chances, "miss").replace("misss", "misses") + " left.";
     if (this.entry) return t + "Type a number. " + plural(this.tries - this.guesses, "guess").replace("guesss", "guesses") + " left.";
     return t + this.buttons.map(function (b, i) { return (i + 1) + ": " + b.label + (/[.!?]$/.test(b.label) ? "" : "."); }).join(" ") + (this.id === "points" && this.phase === "bet" ? " You have " + plural(me.points, "point") + "." : "");
@@ -132,6 +160,7 @@ WordGame.prototype = {
     if (this.over || !this.buttons.some(function (b) { return b.id === id; })) return [];
     var me = this;
     if (id === "next") { if (++this.round >= this.info.rounds) return this.finish(); this.deal(); return [{ sound: "click" }, { say: this.status() + " " + this.tell() }]; }
+    if (this.id === "match") return this.flip(+id.slice(1));
     if (id === "check") return this.check();
     if (id === "clue") { this.shown++; this.worth--; this.clueButtons(); return [{ sound: "hint" }, { say: this.lines[this.shown - 1] + " Now it is worth " + plural(this.worth, "point") + "." }]; }
     if (id[0] === "w") {
@@ -194,7 +223,7 @@ WordGame.prototype = {
 };
 // ---- Pages
 PAGES.games = function (save) {
-  return { title: "Word and trivia games", lines: ["Eight games, three levels each. Every round has its own theme. There is no clock, and you learn something after every answer."], buttons: WORD_GAMES.map(function (g) { var s = save.games[g.id], n = 0; for (var k in s || {}) n += s[k].s; return { label: g.name, desc: g.about + (n ? " " + plural(n, "star") + " of 9." : ""), go: ["game", g.id] }; }).concat([{ label: "Back", go: ["home"] }]), say: "Word and trivia games. Eight games, and no clock. Pick one.", back: ["home"], music: "strut" };
+  return { title: "Word and trivia games", lines: ["Nine games, three levels each. Every round has its own theme. There is no clock, and most of them teach you something after every answer."], buttons: WORD_GAMES.map(function (g) { var s = save.games[g.id], n = 0; for (var k in s || {}) n += s[k].s; return { label: g.name, desc: g.about + (n ? " " + plural(n, "star") + " of 9." : ""), go: ["game", g.id] }; }).concat([{ label: "Back", go: ["home"] }]), say: "Word and trivia games. Nine games, and no clock. Pick one.", back: ["home"], music: "strut" };
 };
 PAGES.game = function (save, id) {
   var g = WORD_GAME[id], s = save.games[id] || {};

@@ -38,6 +38,10 @@ input[type=range] { width: 100%; }
 #status { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; padding: 10px 16px; background: #f0dcf3; border-top: 2px solid #7a2a8f; max-height: 30vh; overflow: auto; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .cards button { margin: 0; padding: 14px 6px; text-align: center; overflow-wrap: anywhere; }
+.cards.four { grid-template-columns: repeat(4, 1fr); }
+.cards.four button { min-height: 64px; padding: 6px 2px; font-size: 0.95em; }
+.cards.four button.done { border-style: dashed; }
+@media (max-width: 620px) { .cards.four button { font-size: 0.78em; hyphens: auto; } }
 .cards .whole { grid-column: 1 / -1; }
 button.picked { background: #ffb84d; text-decoration: underline; border-style: double; border-width: 5px; }
 [hidden] { display: none; }

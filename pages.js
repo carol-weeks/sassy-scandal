@@ -3,7 +3,7 @@
 // { title, lines, buttons: [{ label, desc, go: [page, ...], play: [level, number], act }], say, back }
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var WELCOME = "Word searches with attitude, for blind and sighted players. 1,200 puzzles: 400 easy, 400 medium and 400 challenging. And eight word and trivia games.";
+var WELCOME = "Word searches with attitude, for blind and sighted players. 1,200 puzzles: 400 easy, 400 medium and 400 challenging. And nine word and trivia games.";
 var HELP_KEYS = [
   "Arrow keys: move one letter and hear it.",
   "Space or Enter: press on the first letter of a word, then go to the last letter and press again. Either end can be first.",
@@ -27,7 +27,7 @@ var PAGES = {
     var b = [], day = puzzleOfTheDay(), last = save.last, today = save.days.indexOf(dayKey()) >= 0;
     if (last && save.now[last[0] + " " + last[1]]) b.push({ label: "Keep going: " + LEVELS[last[0]].name + " " + last[1] + ", " + themeOf(last[0], last[1]).title, desc: save.now[last[0] + " " + last[1]].found.length + " of " + LEVELS[last[0]].count + " words found", play: last });
     LEVEL_IDS.forEach(function (l) { b.push({ label: LEVELS[l].name, desc: doneCount(save, l) + " of " + PER_LEVEL + " puzzles done", go: ["level", l] }); });
-    b.push({ label: "Word and trivia games", desc: "Eight games with a fact after every answer", go: ["games"] });
+    b.push({ label: "Word and trivia games", desc: "Nine games: matching cards, trivia and more", go: ["games"] });
     b.push({ label: "Puzzle of the day", desc: today ? "Done for today" : LEVELS[day[0]].name + ", " + themeOf(day[0], day[1]).title, play: day });
     b.push({ label: "Choose by theme", desc: "1,200 themes, from A to Z", go: ["topics"] }, { label: "My scores", go: ["scores"] }, { label: "How to play", go: ["help"] }, { label: "Settings", act: "settings" }, { label: "Sign in and save progress", act: "account" }, { label: user ? "Sign out" : "Back to the start", act: "signin" });
     var hi = (greet ? greet + " " : "") + SASS.hello[Math.floor(Math.random() * SASS.hello.length)];
@@ -64,7 +64,7 @@ var PAGES = {
   },
   scores: function (save) {
     var lines = LEVEL_IDS.map(function (l) { return LEVELS[l].name + ": " + doneCount(save, l) + " of " + PER_LEVEL + " puzzles done, " + plural(starCount(save, l), "star") + "."; });
-    lines.push("Words found: " + save.found + ".", "Puzzles of the day: " + save.days.length + ".", "Word and trivia games: " + gameStars(save) + " of 72 stars.", "Three stars for a puzzle with no hints, two stars with up to three hints, one star with more.");
+    lines.push("Words found: " + save.found + ".", "Puzzles of the day: " + save.days.length + ".", "Word and trivia games: " + gameStars(save) + " of 81 stars.", "Three stars for a puzzle with no hints, two stars with up to three hints, one star with more.");
     return { title: "My scores", lines: lines, buttons: [{ label: "Back", go: ["home"] }], say: lines.join(" "), back: ["home"], music: "strut" };
   },
   help: function (save, start) {
