@@ -62,10 +62,10 @@ function gamePlan(id, level) {
   }
   return GAME_PLANS[key] = out;
 }
-function gameThemes(id, level, n) {
-  var t = gamePlan(id, level)[n - 1].map(gameDeck(id, level)[1]); if (t.length < 4) return t.join(", ").replace(/, ([^,]*)$/, " and $1");
-  return t[0] + ", " + t[1] + " and " + (t.length - 2) + " more";
-}
+// Every puzzle has a theme of its own, which no other puzzle in the same game has. Each game starts at another place in the list.
+function gameTheme(id, level, n) { var at = WORD_GAMES.indexOf(WORD_GAME[id]) * 89; return PUZZLE_THEMES[level][(n - 1 + at) % PER_LEVEL]; }
+function plainWords(s) { return s.toLowerCase().replace(/[^a-z ]/g, "").split(" ").filter(function (w) { return w.length > 3 && !/^(words|with|that|from|kinds|things|names)$/.test(w); }).map(function (w) { return w.replace(/s$/, ""); }); }
+function trio(l) { return l[0] + ", " + l[1] + " and " + l[2]; }
 function gameDone(save, id, level) { var r = (save.games[id] || {})[level]; return r && r.d || {}; }
 function gameCount(save, id, level) { return Object.keys(gameDone(save, id, level)).length; }
 function nextGame(save, id, level, after) { var d = gameDone(save, id, level); for (var i = 0; i < PER_LEVEL; i++) { var n = ((after || 0) + i) % PER_LEVEL + 1; if (!d[n]) return n; } return 0; }
@@ -74,7 +74,7 @@ function capitals(s) { return s.split(" ").map(titleCase).join(" "); }
 
 // opts: save, sass, rng, and n for the number of the puzzle. Without n it is the next one that is not done.
 function WordGame(id, level, opts) {
-  this.id = id; this.level = level; this.o = opts; this.save = opts.save; this.rng = opts.rng || Math.random; this.info = WORD_GAME[id]; this.n = opts.n || nextGame(this.save, id, level, 0) || 1; this.plan = gamePlan(id, level)[this.n - 1]; this.title = this.info.name + ", " + LEVELS[level].name + ", puzzle " + this.n; this.used = [];
+  this.id = id; this.level = level; this.o = opts; this.save = opts.save; this.rng = opts.rng || Math.random; this.info = WORD_GAME[id]; this.n = opts.n || nextGame(this.save, id, level, 0) || 1; this.plan = gamePlan(id, level)[this.n - 1]; this.title = this.info.name + ", " + LEVELS[level].name + " " + this.n + ": " + gameTheme(id, level, this.n).title; this.used = []; this.own = gameTheme(id, level, this.n); this.rounds = this.info.rounds + (id === "match" ? 0 : 1); this.warm = false;
   this.round = 0; this.points = id === "points" ? 100 : 0; this.most = 0; this.over = false; this.entry = false; this.lines = []; this.buttons = []; this.prompt = ""; this.hintable = id === "clique"; this.learned = [];
   this.deal();
 }
@@ -84,11 +84,21 @@ WordGame.prototype = {
   no: function () { return this.any(this.o.sass ? WRONG_WORDS : WRONG_PLAIN); },
   // What this round is about. Everything in it is chosen with this.fix, which is the same each time; only the order is left to luck.
   card_: function () {
-    this.fix = makeRng(seedOf("round " + [this.id, this.level, this.n, this.round].join(" "))); var x = this.plan[this.round]; this.theme = gameDeck(this.id, this.level)[1](x); this.used.push(this.theme); return x;
+    this.fix = makeRng(seedOf("round " + [this.id, this.level, this.n, this.round].join(" "))); var x = this.plan[this.round - (this.id === "match" ? 0 : 1)]; this.theme = gameDeck(this.id, this.level)[1](x); this.used.push(this.theme); return x;
   },
-  status: function () { return (this.info.rounds > 1 ? "Round " + (this.round + 1) + " of " + this.info.rounds + ". " : "") + "Theme: " + this.theme + ". " + plural(this.points, "point") + "."; },
+  status: function () { return (this.rounds > 1 ? "Round " + (this.round + 1) + " of " + this.rounds + ". " : "") + "Theme: " + this.theme + ". " + plural(this.points, "point") + "."; },
+  // The first round is about the theme of the puzzle: which three words belong to it?
+  warmUp: function () {
+    var T = this.own, near = plainWords(T.topic + " " + T.title), fix = makeRng(seedOf("theme " + [this.id, this.level, this.n].join(" "))), want = { easy: 2, medium: 3, challenging: 4 }[this.level], had = T.words.slice(), others = [];
+    shuffled(PUZZLE_THEMES[this.level], fix).forEach(function (o) {
+      if (others.length >= want || o === T || o.words.some(function (w) { return had.indexOf(w) >= 0; }) || plainWords(o.topic + " " + o.title).some(function (w) { return near.indexOf(w) >= 0; })) return;
+      others.push(trio(shuffled(o.words, fix).map(capitals))); had = had.concat(o.words);
+    });
+    this.warm = true; this.theme = T.topic.charAt(0).toUpperCase() + T.topic.slice(1); this.answer = trio(shuffled(T.words, fix).map(capitals)); this.more = this.answer + " belong to the theme, " + this.theme + "."; this.most += 2;
+    this.ask("Which three words belong to this theme?", [this.answer].concat(others));
+  },
   deal: function () {
-    var me = this, l = this.level, k = { easy: 0, medium: 1, challenging: 2 }[l], i, n; this.lines = []; this.entry = false; this.tried = {}; this.miss = 0; this.phase = "ask";
+    var me = this, l = this.level, k = { easy: 0, medium: 1, challenging: 2 }[l], i, n; this.lines = []; this.entry = false; this.tried = {}; this.miss = 0; this.phase = "ask"; this.warm = false; if (!this.round && this.id !== "match") return this.warmUp();
     if (this.id === "match") {
       // The words come from the theme of the word search with the same number. The cards lie in a new order each time.
       n = PAIRS[l]; var T = this.card_(), two = shuffled(T.words, this.fix).slice(0, n).map(capitals);
@@ -158,7 +168,7 @@ WordGame.prototype = {
     var t = this.prompt + " " + (this.lines.length ? this.lines.join(" ") + " " : ""), me = this;
     if (this.phase === "told") return t + "Press Next.";
     if (this.id === "match") { var open = this.buttons.filter(function (b) { return b.up; }); return t + "The cards are in rows of four." + (open.length ? " Face up: " + open.map(function (b) { return b.label; }).join(", and ") + "." : ""); }
-    if (this.id === "clique") return t + "The words are: " + this.buttons.filter(function (b) { return b.toggle; }).map(function (b) { return b.label; }).join(", ") + "." + (this.picked.length ? " You picked " + this.picked.join(", ") + "." : "") + " " + plural(this.chances, "miss").replace("misss", "misses") + " left.";
+    if (this.id === "clique" && !this.warm) return t + "The words are: " + this.buttons.filter(function (b) { return b.toggle; }).map(function (b) { return b.label; }).join(", ") + "." + (this.picked.length ? " You picked " + this.picked.join(", ") + "." : "") + " " + plural(this.chances, "miss").replace("misss", "misses") + " left.";
     if (this.entry) return t + "Type a number. " + plural(this.tries - this.guesses, "guess").replace("guesss", "guesses") + " left.";
     return t + this.buttons.map(function (b, i) { return (i + 1) + ": " + b.label + (/[.!?]$/.test(b.label) ? "" : "."); }).join(" ") + (this.id === "points" && this.phase === "bet" ? " You have " + plural(me.points, "point") + "." : "");
   },
@@ -166,12 +176,13 @@ WordGame.prototype = {
   // The round is over. The fact is read, and then it waits: nobody is rushed.
   told: function (sound, words, fact) {
     this.phase = "told"; this.entry = false; this.lines = [words, fact].filter(Boolean); if (fact) this.learned.push(this.recap(fact));
-    this.buttons = [{ id: "next", label: this.round + 1 < this.info.rounds ? "Next" : "See how you did" }];
+    this.buttons = [{ id: "next", label: this.round + 1 < this.rounds ? "Next" : "See how you did" }];
     return [{ sound: sound }, { say: words + " " + (fact || "") }];
   },
   // The same fact for the last page, where the question is no longer on the screen.
   recap: function (fact) {
     var c = this.card;
+    if (this.warm) return fact;
     if (this.id === "fib") return "The fib: " + this.answer + " " + fact;
     if (this.id === "points") return c.q + " " + c.a + ". " + c.more;
     if (this.id === "number") return c.q + " " + commas(c.n) + ". " + c.more;
@@ -181,7 +192,7 @@ WordGame.prototype = {
   press: function (id) {
     if (this.over || !this.buttons.some(function (b) { return b.id === id; })) return [];
     var me = this;
-    if (id === "next") { if (++this.round >= this.info.rounds) return this.finish(); this.deal(); return [{ sound: "click" }, { say: this.status() + " " + this.tell() }]; }
+    if (id === "next") { if (++this.round >= this.rounds) return this.finish(); this.deal(); return [{ sound: "click" }, { say: this.status() + " " + this.tell() }]; }
     if (this.id === "match") return this.flip(+id.slice(1));
     if (id === "check") return this.check();
     if (id === "clue") { this.shown++; this.worth--; this.clueButtons(); return [{ sound: "hint" }, { say: this.lines[this.shown - 1] + " Now it is worth " + plural(this.worth, "point") + "." }]; }
@@ -203,16 +214,17 @@ WordGame.prototype = {
   },
   choose: function (c) {
     var right = c === this.answer;
+    if (this.warm && this.id === "points") { if (right) this.points += 10; return this.told(right ? "right" : "wrong", right ? this.yes() + " You win 10. Now you have " + plural(this.points, "point") + "." : this.no(), this.more); }
     if (this.id === "points") { this.points = Math.max(0, this.points + (right ? this.bet : -this.bet)); var end = (right ? this.yes() + " You win " : this.no() + " You lose ") + this.bet + ". Now you have " + plural(this.points, "point") + "."; if (!this.points) { this.points = 10; end += " I will lend you 10. I am a softie."; } return this.told(right ? "right" : "wrong", end, this.more); }
-    if (this.id === "clue") {
+    if (this.id === "clue" && !this.warm) {
       var story = "I am " + (this.card.kind === "animal" ? (/^[AEIOU]/.test(this.answer) ? "an " : "a ") + this.answer : this.answer.replace(/^(The|An?) /, function (x) { return x.toLowerCase(); })) + ".";
       if (right) { this.points += this.worth; return this.told("right", this.yes() + " " + story + " " + plural(this.worth, "point") + ".", this.card.clues[4]); }
       this.tried[c] = true; this.worth = Math.max(0, this.worth - 1); if (this.shown >= 5) return this.told("wrong", this.no() + " " + story, this.card.clues.slice(0, 1).join(" "));
       this.shown++; this.clueButtons(); return [{ sound: "wrong" }, { say: this.no() + " It is not " + c + ". Here is another clue. " + this.lines[this.shown - 1] }];
     }
     if (right) { var p = this.miss ? 1 : 2; this.points += p; return this.told("right", this.yes() + " " + plural(p, "point") + ".", this.more); }
-    if (this.level === "easy" && !this.miss) { this.miss = 1; this.tried[c] = true; this.choiceButtons(); return [{ sound: "wrong" }, { say: this.no() + (this.id === "fib" ? " That one is true!" : "") + " Try once more, for one point. " + this.buttons.map(function (b, i) { return (i + 1) + ": " + b.label + (/[.!?]$/.test(b.label) ? "" : "."); }).join(" ") }]; }
-    return this.told("wrong", this.no() + (this.id === "fib" ? " That one is true! The fib was: " + this.answer : ""), this.more);
+    if (this.level === "easy" && !this.miss) { this.miss = 1; this.tried[c] = true; this.choiceButtons(); return [{ sound: "wrong" }, { say: this.no() + (this.id === "fib" && !this.warm ? " That one is true!" : "") + " Try once more, for one point. " + this.buttons.map(function (b, i) { return (i + 1) + ": " + b.label + (/[.!?]$/.test(b.label) ? "" : "."); }).join(" ") }]; }
+    return this.told("wrong", this.no() + (this.id === "fib" && !this.warm ? " That one is true! The fib was: " + this.answer : ""), this.more);
   },
   check: function () {
     var me = this; if (this.picked.length < this.size) return [{ sound: "bump" }, { say: "Pick " + this.size + " words first. You have " + this.picked.length + "." }];
@@ -226,7 +238,7 @@ WordGame.prototype = {
     return [{ sound: "wrong" }, { say: (best === this.size - 1 ? "So close! Just one word does not belong." : this.no()) + " " + plural(this.chances, "miss").replace("misss", "misses") + " left." }];
   },
   hint: function () {
-    if (this.id !== "clique" || this.phase === "told" || this.over) return [{ say: "There are no hints in this game." }];
+    if (this.id !== "clique" || this.warm || this.phase === "told" || this.over) return [{ say: "There are no hints here." }];
     var me = this, g = this.groups.filter(function (x) { return !x.done && me.named.indexOf(x.topic) < 0; })[0]; if (!g) return [{ say: "You know all the groups. The rest is up to you." }];
     this.named.push(g.topic); this.lay(); return [{ sound: "hint" }, { say: "One group is " + g.topic + "." }];
   },
@@ -245,7 +257,7 @@ WordGame.prototype = {
 };
 // ---- Pages
 PAGES.games = function (save) {
-  return { title: "Word and trivia games", lines: ["Nine games, with 800 puzzles on each level of every game. Every round has its own theme. There is no clock, and most of them teach you something after every answer."], buttons: WORD_GAMES.map(function (g) { var n = 0; LEVEL_IDS.forEach(function (l) { n += gameCount(save, g.id, l); }); return { label: g.name, desc: g.about + (n ? " " + plural(n, "puzzle") + " done." : ""), go: ["game", g.id] }; }).concat([{ label: "Back", go: ["home"] }]), say: "Word and trivia games. Nine games, and no clock. Pick one.", back: ["home"], music: "strut" };
+  return { title: "Word and trivia games", lines: ["Nine games, with 800 puzzles on each level of every game. Every puzzle has its own theme, and the first round is about it. There is no clock, and most of them teach you something after every answer."], buttons: WORD_GAMES.map(function (g) { var n = 0; LEVEL_IDS.forEach(function (l) { n += gameCount(save, g.id, l); }); return { label: g.name, desc: g.about + (n ? " " + plural(n, "puzzle") + " done." : ""), go: ["game", g.id] }; }).concat([{ label: "Back", go: ["home"] }]), say: "Word and trivia games. Nine games, and no clock. Pick one.", back: ["home"], music: "strut" };
 };
 PAGES.game = function (save, id) {
   var g = WORD_GAME[id], s = save.games[id] || {};
@@ -253,7 +265,7 @@ PAGES.game = function (save, id) {
 };
 PAGES.gamelevel = function (save, id, l) {
   var g = WORD_GAME[id], name = g.name + ", " + LEVELS[l].name, n = nextGame(save, id, l, 0), d = gameDone(save, id, l), b = [], left = [], i, t = GAME_LEVEL[id][l] + " You have done " + gameCount(save, id, l) + " of " + PER_LEVEL + " puzzles.";
-  if (n) b.push({ label: "Play the next one: " + n + ", " + gameThemes(id, l, n), game: [id, l, n] });
+  if (n) b.push({ label: "Play the next one: " + n + ", " + themeText(gameTheme(id, l, n)), game: [id, l, n] });
   for (i = 1; i <= PER_LEVEL; i++) if (!d[i] && i !== n) left.push(i);
   if (left.length) b.push({ label: "Surprise me", desc: "A puzzle you have not done", game: [id, l, left[Math.floor(Math.random() * left.length)]] });
   pageButtons(b, function (x) { return d[x]; }, ["gamelist", id, l]);
@@ -262,14 +274,14 @@ PAGES.gamelevel = function (save, id, l) {
 };
 PAGES.gamelist = function (save, id, l, a) {
   var d = gameDone(save, id, l), b = [], name = WORD_GAME[id].name + ", " + LEVELS[l].name, end = a + PER_PAGE - 1;
-  for (var n = a; n <= end; n++) b.push({ label: n + ". " + gameThemes(id, l, n) + (d[n] ? ". Done, " + plural(d[n], "star") : ""), game: [id, l, n] });
+  for (var n = a; n <= end; n++) b.push({ label: n + ". " + themeText(gameTheme(id, l, n)) + (d[n] ? ". Done, " + plural(d[n], "star") : ""), game: [id, l, n] });
   moreButtons(b, a, ["gamelist", id, l]); b.push({ label: "Back", go: ["gamelevel", id, l] });
   return { title: name + ", puzzles " + a + " to " + end, lines: [], buttons: b, say: name + ", puzzles " + a + " to " + end + ". Pick one.", back: ["gamelevel", id, l], music: "strut" };
 };
 function gameResult(save, W, user) {
   var R = W.result, comment = W.o.sass ? { 3: "Look at that brain go. Somebody call the newspaper.", 2: "Not bad at all. I am almost impressed.", 1: "You played, you learned, you still look fabulous." }[R.stars] + " " : "";
   var lines = [comment + "You have " + plural(W.points, "point") + (W.id === "points" ? "" : " of " + W.most) + ". " + plural(R.stars, "star") + "!" + (R.best ? " That is your best score so far." : ""), "You have done " + gameCount(save, W.id, W.level) + " of " + PER_LEVEL + " " + LEVELS[W.level].name.toLowerCase() + " puzzles in this game."]; if (!user) lines.push("You are a guest, so this is not saved. Choose Sign in and save progress to keep it.");
-  var said = lines.join(" "), up = LEVEL_IDS[LEVEL_IDS.indexOf(W.level) + 1], n = nextGame(save, W.id, W.level, W.n), b = []; if (n) b.push({ label: "Next puzzle: " + n + ", " + gameThemes(W.id, W.level, n), game: [W.id, W.level, n] });
+  var said = lines.join(" "), up = LEVEL_IDS[LEVEL_IDS.indexOf(W.level) + 1], n = nextGame(save, W.id, W.level, W.n), b = []; if (n) b.push({ label: "Next puzzle: " + n + ", " + themeText(gameTheme(W.id, W.level, n)), game: [W.id, W.level, n] });
   b.push({ label: "Play this one again", game: [W.id, W.level, W.n] }, { label: "More " + LEVELS[W.level].name.toLowerCase() + " puzzles", go: ["gamelevel", W.id, W.level] });
   if (up) b.push({ label: "Try " + LEVELS[up].name, desc: GAME_LEVEL[W.id][up], go: ["gamelevel", W.id, up] }); b.push({ label: "Other games", go: ["games"] }); if (!user) b.push({ label: "Sign in and save progress", act: "account" }); b.push({ label: "Home", go: ["home"] });
   if (W.learned.length && W.id !== "clique") lines.push({ head: "What came up" }); lines = lines.concat(W.id === "clique" ? [] : W.learned);
