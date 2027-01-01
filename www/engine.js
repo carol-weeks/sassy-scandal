@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Scandal: makes the 2,400 puzzles and plays them. No screen, no sound and no speech here:
+// Sassy Scandal: makes the 3,200 puzzles and plays them. No screen, no sound and no speech here:
 // every action gives back a list of events ({ sound, pan, say }), and the apps play them.
 // "say" is a list of pieces: plain words, or { l: "CAT" } for letters read out one by one.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.7.0";
+var VERSION = "1.8.0";
 var PER_LEVEL = 800;
 var LEVELS = {
   easy: { name: "Easy", size: 8, count: 6, min: 3, max: 6, dirs: [[0, 1], [1, 0]], how: "Words go across and down." },
   medium: { name: "Medium", size: 11, count: 9, min: 4, max: 10, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]], how: "Words go across, down and on a slant, always from left to right or top to bottom." },
+  hard: { name: "Hard", size: 12, count: 11, min: 4, max: 11, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0]], how: "Words go across, down and on a slant, and some go backwards or straight up." },
   challenging: { name: "Challenging", size: 14, count: 13, min: 5, max: 12, dirs: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]], how: "Words go in all eight directions, backwards too." }
 };
-var LEVEL_IDS = ["easy", "medium", "challenging"];
+var LEVEL_IDS = ["easy", "medium", "hard", "challenging"];
 var ALL_DIRS = LEVELS.challenging.dirs;
 var DIR_NAMES = { "0,1": "across, to the right", "1,0": "straight down", "1,1": "down and to the right", "-1,1": "up and to the right", "0,-1": "backwards, to the left", "-1,0": "straight up", "-1,-1": "up and to the left", "1,-1": "down and to the left" };
 
@@ -28,7 +29,7 @@ function backwards(s) { return s.split("").reverse().join(""); }
 
 // ---- Which theme and which words -----------------------------------------------------------------
 // Every puzzle has a theme of its own. They are mixed, so that neighbors are not alike.
-var PUZZLE_THEMES = {}; LEVEL_IDS.forEach(function (l) { PUZZLE_THEMES[l] = shuffled(MORE_THEMES[l], makeRng(seedOf("themes " + l))).concat(shuffled(NEW_THEMES[l], makeRng(seedOf("new themes " + l)))); });
+var PUZZLE_THEMES = {}; LEVEL_IDS.forEach(function (l) { PUZZLE_THEMES[l] = l === "hard" ? shuffled(HARD_THEMES, makeRng(seedOf("themes hard"))) : shuffled(MORE_THEMES[l], makeRng(seedOf("themes " + l))).concat(shuffled(NEW_THEMES[l], makeRng(seedOf("new themes " + l)))); });
 function themeOf(level, n) { return PUZZLE_THEMES[level][n - 1]; }
 function themeText(T) { return T.title === T.topic ? T.title : T.title + ", " + T.topic; }
 function pickWords(level, n) {
@@ -85,7 +86,7 @@ function tryGrid(level, words, rng) {
     placed.push({ show: order[k], w: w, r: s[0], c: s[1], dr: s[2][0], dc: s[2][1] });
   }
   // Easy is filled with any letters. The harder levels use letters from the words themselves.
-  var mix = "EEEAAAIIOOTTNNSSRRLLDDCCMMPPGGHHBBUFYWKV" + (level === "easy" ? "JXQZ" : placed.map(function (p) { return p.w; }).join("").repeat(level === "medium" ? 1 : 3));
+  var mix = "EEEAAAIIOOTTNNSSRRLLDDCCMMPPGGHHBBUFYWKV" + (level === "easy" ? "JXQZ" : placed.map(function (p) { return p.w; }).join("").repeat({ medium: 1, hard: 2, challenging: 3 }[level]));
   var fill = function () { return mix[Math.floor(rng() * mix.length)]; };
   for (r = 0; r < n; r++) for (var c = 0; c < n; c++) if (!own[r][c]) grid[r][c] = fill();
   // GRASS may be a word. Two words that cross may not spell something rude together.
@@ -114,7 +115,7 @@ function makePuzzle(level, n) {
 
 // ---- What is saved ----------------------------------------------------------------------------------------
 // done.easy[12] = { s: stars, t: best seconds }; now["easy 12"] = a puzzle that was started.
-function newSave() { return { done: { easy: {}, medium: {}, challenging: {} }, now: {}, last: null, found: 0, days: [], games: {}, seen: {}, lastGame: null, themes: 2 }; }
+function newSave() { return { done: { easy: {}, medium: {}, hard: {}, challenging: {} }, now: {}, last: null, found: 0, days: [], games: {}, seen: {}, lastGame: null, themes: 2 }; }
 function fixSave(s) {
   var d = newSave(); if (!s || typeof s !== "object") return d;
   if (!s.themes) { s.now = {}; s.seen = {}; }      // from before 1.2: puzzles that were half done have other words now. Stars stay.
@@ -131,7 +132,7 @@ function totalStars(save) { return LEVEL_IDS.reduce(function (n, l) { return n +
 function gameStars(save) { var n = 0; for (var g in save.games) for (var l in save.games[g]) { var r = save.games[g][l]; n += r.o || 0; for (var k in r.d || {}) n += r.d[k]; } return n; }
 function nextPuzzle(save, level, after) { for (var i = 0; i < PER_LEVEL; i++) { var n = ((after || 0) + i) % PER_LEVEL + 1; if (!save.done[level][n]) return n; } return 0; }
 function dayKey(date) { var d = date || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-function puzzleOfTheDay(date) { var k = dayKey(date), rng = makeRng(seedOf("day " + k)); return [LEVEL_IDS[Math.floor(rng() * 3)], 1 + Math.floor(rng() * PER_LEVEL)]; }
+function puzzleOfTheDay(date) { var k = dayKey(date), rng = makeRng(seedOf("day " + k)); return [LEVEL_IDS[Math.floor(rng() * LEVEL_IDS.length)], 1 + Math.floor(rng() * PER_LEVEL)]; }
 function timeText(sec) { sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec / 60), s = sec % 60; return (m ? plural(m, "minute") : "") + (m && s ? " and " : "") + (s || !m ? plural(s, "second") : ""); }
 
 // ---- Sass -----------------------------------------------------------------------------------------------------
@@ -142,7 +143,7 @@ var SASS = {
   last: ["One left, and it is sweating.", "Just one more. Do not get cocky.", "One word to go. Finish it with style."],
   finish: ["Somebody bring this genius a crown.", "You cleaned out the whole grid. Leave some for the rest of us.", "I would say I am surprised, but I am not.", "That puzzle is going to need a nap.", "Take a bow, superstar.", "Every last one. The letters want a rematch.", "Smart and fabulous. That is just unfair.", "Done and done. Fix your crown and carry on."],
   hinted: ["A little help never hurt anybody.", "You had help, but I will keep your secret.", "You finished, and that is what counts."],
-  hello: ["I have twenty-four hundred word searches and plenty of opinions.", "The words are hiding. They are not very good at it.", "Sharpen your eyes, your ears or your fingers, whichever you brought.", "Go on, pick one. I do not have all day. Actually, I do."]
+  hello: ["I have thirty-two hundred word searches and plenty of opinions.", "The words are hiding. They are not very good at it.", "Sharpen your eyes, your ears or your fingers, whichever you brought.", "Go on, pick one. I do not have all day. Actually, I do."]
 };
 
 // ---- Playing ------------------------------------------------------------------------------------------------------

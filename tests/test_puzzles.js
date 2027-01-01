@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Builds and plays every one of the 2,400 puzzles: node tests/test_puzzles.js
+// Builds and plays every one of the 3,200 puzzles: node tests/test_puzzles.js
 const fs = require("fs"), path = require("path"), assert = require("assert"), crypto = require("crypto");
 const src = ["words.js", "engine.js", "pages.js", "facts.js", "games.js"].filter(f => fs.existsSync(path.join(__dirname, "../www", f))).map(f => fs.readFileSync(path.join(__dirname, "../www", f), "utf8").replace('"use strict";', "")).join("\n");
 (0, eval)(src);
-{ // 2,400 puzzles, 2,400 themes, and no two word lists that are nearly the same on one level.
-  const all = LEVEL_IDS.flatMap(l => PUZZLE_THEMES[l].map(t => ({ l, t }))), names = new Set(all.map(x => x.t.topic.toLowerCase())); assert.equal(all.length, 2400); assert.equal(names.size, 2400, "a theme comes twice"); assert.equal(new Set(all.map(x => x.t.title.toLowerCase())).size, 2400);
+{ // 3,200 puzzles, 3,200 themes, and no two word lists that are nearly the same on one level.
+  const all = LEVEL_IDS.flatMap(l => PUZZLE_THEMES[l].map(t => ({ l, t }))), names = new Set(all.map(x => x.t.topic.toLowerCase())); assert.equal(all.length, 3200); assert.equal(names.size, 3200, "a theme comes twice"); assert.equal(new Set(all.map(x => x.t.title.toLowerCase())).size, 3200);
   for (const l of LEVEL_IDS) { assert.equal(PUZZLE_THEMES[l].length, 800); const w = PUZZLE_THEMES[l].map((_, i) => new Set(pickWords(l, i + 1))); w.forEach((a, i) => { for (let j = 0; j < i; j++) { let same = 0; for (const x of a) if (w[j].has(x)) same++; assert(same < a.size * 0.8, "too alike: " + themeOf(l, i + 1).title + " and " + themeOf(l, j + 1).title); } }); }
   const old = fixSave({ done: { easy: { 1: { s: 3, t: 9 } } }, now: { "easy 2": { found: ["CAT"] } }, seen: { fib: [1] } }); assert(old.done.easy[1].s === 3 && !old.now["easy 2"] && !old.seen.fib && old.themes === 2);
 }

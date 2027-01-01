@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Sassy Scandal: 2,400 themes, a different one for every puzzle. Each line is: theme | words.
+// Sassy Scandal: 3,200 themes, a different one for every puzzle. Each line is: theme | words.
 // The first 100 have a sassy title too, and are for 100 of the challenging puzzles.
 // Every puzzle is built from these lists, always the same way, so puzzle 12 is the same puzzle on
 // every device. Changing a list changes its puzzles: tests/test_puzzles.js notices.
@@ -2418,3 +2418,807 @@ How to train a guide dog|obedience,harness,puppy raiser,crosswalk,graduation,lab
 A letter to my younger self|advice,believe,patience,mistakes,forgive,laughter,heartbreak,courage,growing up,dreaming,be yourself,gratitude,remember,tomorrow
 What a grandmother leaves behind|recipes,quilts,photograph,wisdom,rocking chair,bible verse,laughter,apron strings,perfume,stories,teacup,traditions,garden gate,love letters
 `) };
+
+// The Hard level came with version 1.8, with 800 themes of its own.
+var HARD_THEMES = themeList(`
+All about Alabama|montgomery,birmingham,mobile bay,cotton,huntsville,rocket,magnolia,camellia,pecan,selma,tuscaloosa,gulf shores,catfish
+All about Arizona|phoenix,tucson,saguaro,canyon,sedona,navajo,flagstaff,copper,turquoise,cactus wren,tombstone,monsoon,bolo tie
+All about Arkansas|little rock,ozarks,hot springs,diamond,razorback,fort smith,fiddle,rice field,bluff,quartz,cave,duck hunt,river
+All about Colorado|denver,rockies,aspen,pikes peak,skiing,columbine,boulder,mesa verde,gold mine,bighorn,gunnison,snowboard,plains
+All about Connecticut|hartford,yale,mystic,submarine,nutmeg,clockmaker,lighthouse,seaport,sperm whale,charter oak,robin,oysters,mark twain
+All about Delaware|dover,wilmington,blue hen,first state,rehoboth,ladybug,peach,chemical,horseshoe,swedish,log cabin,beaches,chicken
+All about Florida|miami,orlando,tampa,everglades,alligator,oranges,key west,manatee,space coast,palm tree,hurricane,panther,beaches
+All about Georgia|atlanta,savannah,peaches,peanuts,vidalia,macon,okefenokee,brown thrush,carter,cherokee rose,soda pop,athens,red clay
+All about Idaho|boise,potatoes,star garnet,sun valley,snake river,huckleberry,salmon,sawtooth,pocatello,syringa,lava beds,bluebird,coeur d'alene
+All about Illinois|chicago,springfield,lincoln,prairie,corn,deep dish,cardinal,peoria,soybean,joliet,wrigley,pumpkin,windy city
+All about Indiana|speedway,hoosier,limestone,basketball,terre haute,gary,peony,fort wayne,popcorn,covered,wabash,dunes,amish
+All about Iowa|des moines,cedar rapids,corn,hogs,goldfinch,wild rose,dubuque,caucus,state fair,davenport,butter cow,geode,soybean
+All about Kansas|topeka,wichita,wheat,sunflower,tornado,dodge city,bison,meadowlark,prairie,abilene,cattle,railroad,flint hills
+All about Kentucky|louisville,bluegrass,horses,mammoth cave,bourbon,lexington,coal,goldenrod,derby hat,burgoo,daniel boone,fort knox,dulcimer
+All about Louisiana|bayou,gumbo,pelican,mardi gras,shreveport,zydeco,swamp,crawfish,cypress,baton rouge,parish,jazz,tabasco
+All about Maine|lobster,lighthouse,moose,acadia,portland,blueberry,pine tree,bangor,augusta,chickadee,lumberjack,seaweed,whoopie pie
+All about Maryland|baltimore,annapolis,crab cakes,chesapeake,oriole,jousting,black eyed,ocean city,bay bridge,frederick,skipjack,terrapin,anthem
+All about Massachusetts|boston,cape cod,salem,cranberry,pilgrims,harvard,lexington,clam chowder,fenway,plymouth,terrier,nantucket,mayflower
+All about Michigan|detroit,mackinac,great lakes,cherry,automobile,lansing,wolverine,motown,cereal,kalamazoo,sand dunes,apple,upper
+All about Minnesota|saint paul,minneapolis,loon,walleye,duluth,hockey,hotdish,lakes,mayo clinic,wild rice,snowmobile,iron range,canoe
+All about Mississippi|jackson,biloxi,natchez,delta blues,magnolia,cotton,catfish,vicksburg,tupelo,steamboat,riverbank,mud pie,pottery
+All about Missouri|saint louis,ozarks,gateway,branson,mark twain,kansas city,barbecue,truman,hawthorn,caves,show me,bluebird,jefferson
+All about Montana|big sky,billings,glacier,grizzly,ranch,bitterroot,butte,helena,missoula,sapphire,rodeo,elk herd,bison
+All about Nebraska|omaha,lincoln,cornhusker,sandhills,crane,chimney rock,platte,cattle,arbor day,goldenrod,homestead,kool aid,beef
+All about Nevada|las vegas,reno,casino,sagebrush,hoover dam,silver,lake mead,wild horse,bighorn,neon,desert,lake tahoe,blackjack
+All about New Hampshire|granite,concord,manchester,lilac,primary,maple syrup,white birch,ski lift,lake,purple finch,portsmouth,moose,foliage
+All about New Jersey|trenton,boardwalk,newark,garden,atlantic,cape may,shore,tomatoes,turnpike,saltwater,princeton,violet,goldfinch
+All about New Mexico|santa fe,roswell,pueblo,chile,albuquerque,adobe,roadrunner,yucca,white sands,balloons,taos,carlsbad,turquoise
+All about New York State|albany,buffalo,niagara,hudson,catskills,finger lake,adirondack,rochester,apples,syracuse,long island,bagels,maple
+All about North Carolina|raleigh,charlotte,outer banks,asheville,kitty hawk,cardinal,dogwood,barbecue,smokies,hatteras,tar heel,tobacco,pottery
+All about North Dakota|bismarck,fargo,badlands,bison,sunflower,wheat,roosevelt,oil rig,prairie rose,honey,minot,blizzard,durum
+All about Ohio|columbus,cleveland,buckeye,cincinnati,lake erie,chili,dayton,toledo,astronaut,rock and roll,cardinal,carnation,tomato
+All about Oklahoma|tulsa,sooner,red dirt,oil well,cherokee,mistletoe,tornado,will rogers,land rush,cowboy,bison,pawnee,wagon
+All about Oregon|portland,salem,crater lake,beaver,douglas fir,eugene,mount hood,hazelnut,cheese,columbia,pear,rainy,fur trade
+All about Pennsylvania|pittsburgh,hershey,liberty bell,amish,gettysburg,steel,pretzel,erie,groundhog,cheesesteak,scranton,quaker,firefly
+All about Rhode Island|providence,newport,mansions,sailing,lighthouse,quahog,coffee milk,violet,red hen,block island,jewelry,clambake,anchor
+All about South Carolina|charleston,columbia,palmetto,hilton head,myrtle,sea grass,peaches,rice,greenville,fort sumter,shag dance,tea farm,wren
+All about South Dakota|rushmore,black hills,deadwood,wall drug,badlands,pierre,bison,sioux falls,crazy horse,pheasant,sturgis,corn palace,ring neck
+All about Tennessee|nashville,memphis,knoxville,graceland,smokies,iris,chattanooga,dollywood,opry,moon pie,walking,volunteer,banjo
+All about Utah|salt lake,arches,zion,beehive,bryce,skiing,provo,seagull,sego lily,red rock,moab,jello,hoodoos
+All about Vermont|maple,montpelier,burlington,cheddar,covered,ski slope,ice cream,green hills,foliage,dairy cow,granite,red clover,sugarhouse
+All about Virginia|richmond,norfolk,jamestown,dogwood,shenandoah,monticello,peanuts,ham,skyline,oysters,foxhound,arlington,roanoke
+All about Washington State|seattle,olympia,rainier,apples,spokane,space needle,ferry,orca,coffee,tacoma,hops,ginger root,evergreen
+All about West Virginia|charleston,coal mine,appalachia,wheeling,cardinal,black bear,john brown,harpers,railroad,new river,pepperoni,mountains,quilts
+All about Wisconsin|milwaukee,cheese,madison,badger,packers,cranberry,bratwurst,dairy,green bay,kringle,dells,harley,muskie
+All about Wyoming|cheyenne,jackson hole,geyser,cowboy,laramie,wild horse,bison,casper,devils tower,antelope,rodeo,indian paint,elk
+A trip to Norway|oslo,fjord,viking,reindeer,bergen,salmon,troll,ski jump,midnight,lutefisk,waffles,stave church,herring
+A trip to Sweden|stockholm,meatballs,pippi,midsummer,dala horse,lingonberry,sauna,ikea,moose,nobel,vasa ship,cardamom,lapland
+A trip to Denmark|copenhagen,mermaid,tivoli,lego,bicycle,pastry,andersen,hamlet,windmill,viking,hygge,herring,castle
+A trip to Finland|helsinki,sauna,santa,lapland,reindeer,rye bread,lakes,nokia,northern,moomin,salmon,sibelius,birch
+A trip to Iceland|reykjavik,geyser,volcano,puffin,glacier,pony,wool sweater,waterfall,hot spring,saga,whale,lava,codfish
+A trip to Poland|warsaw,krakow,pierogi,chopin,amber,salt mine,pope john,kielbasa,castle,polka,gdansk,white eagle,stork
+A trip to Russia|moscow,kremlin,ballet,siberia,babushka,borscht,nesting,samovar,vodka,tundra,caviar,bolshoi,cathedral
+A trip to Ukraine|kyiv,sunflower,wheat,pysanky,borscht,odessa,cossack,embroidery,black sea,lviv,bandura,dnipro,cathedral
+A trip to Austria|vienna,mozart,alps,strudel,salzburg,waltz,edelweiss,danube,schnitzel,yodel,lipizzaner,choirboys,opera
+A trip to Switzerland|geneva,matterhorn,chocolate,cheese,zurich,watch,cowbell,alphorn,fondue,banking,yodeling,skiing,pocketknife
+A trip to the Netherlands|amsterdam,tulips,windmill,wooden shoe,gouda,canal,bicycle,rembrandt,van gogh,delft blue,dike,rotterdam,herring
+A trip to Belgium|brussels,waffles,chocolate,bruges,lace,french fry,tintin,sprouts,antwerp,diamonds,mussels,smurfs,canals
+A trip to Portugal|lisbon,porto,sardines,fado song,cork oak,tiles,algarve,vasco,custard tart,madeira,azores,rooster,surfing
+A trip to Turkey the country|istanbul,ankara,kebab,bazaar,baklava,carpet,mosque,turkish,tea glass,ephesus,coffee,whirling,bosporus
+A trip to Hungary|budapest,goulash,paprika,danube,puszta,spa bath,chimney cake,violin,rubik,embroidery,liszt,parliament,horsemen
+A trip to the Czech Republic|prague,bohemia,crystal,dumpling,castle,puppet,clock,charles,kafka,dvorak,garnet,brewery,polka
+A trip to Romania|bucharest,dracula,carpathian,black sea,painted,monastery,haystack,gymnast,bran castle,shepherd,folk dance,danube,plum
+A trip to Wales|cardiff,corgi,red dragon,daffodil,leek,choir,snowdon,harp,rugby,coal mine,slate,castle,rarebit
+A trip to Israel|jerusalem,tel aviv,dead sea,falafel,kibbutz,galilee,masada,hebrew,western wall,nazareth,hummus,menorah,orange
+A trip to Jordan|amman,petra,bedouin,desert,camel,dead sea,wadi rum,coffee,mosaic,sandstone,aqaba,hospitality,treasury
+A trip to Morocco|casablanca,marrakesh,couscous,mint tea,camel,bazaar,leather,atlas,sahara,tagine,mosaic,fez hat,lantern
+A trip to Kenya|nairobi,safari,lion,maasai,giraffe,savanna,mombasa,swahili,runner,tea farm,flamingo,wildebeest,beadwork
+A trip to Tanzania|serengeti,zanzibar,kilimanjaro,cloves,jane goodall,leopard,baobab,zebra,safari,crater,dodoma,elephant,tanzanite
+A trip to South Africa|cape town,pretoria,mandela,diamond,penguin,kruger,ostrich,zulu,rugby,protea,table top,rooibos,gold
+A trip to Ghana|accra,kente cloth,cocoa,drums,gold coast,jollof,lake volta,plantain,fishing boat,kumasi,castle,black star,adinkra
+A trip to Nigeria|lagos,abuja,niger,jollof,drumming,nollywood,yoruba,cassava,talking drum,bronze,market,eagle,peanut
+A trip to Ethiopia|addis ababa,coffee,injera,lalibela,nile,runner,wolf,highland,honey wine,queen,monastery,lucy,teff
+A trip to Madagascar|lemur,vanilla,baobab,chameleon,rainforest,island,zebu,rice,orchid,tortoise,fossa,coral,tenrec
+A trip to Peru|lima,machu picchu,llama,inca,cusco,potato,alpaca,andes,condor,nazca lines,quinoa,guinea pig,amazon
+A trip to Chile|santiago,atacama,andes,easter,patagonia,penguin,copper,empanada,grapes,volcano,poncho,poet,glacier
+A trip to Argentina|buenos aires,tango,gaucho,pampas,beef,patagonia,iguazu,mate tea,evita,soccer,mendoza,glacier,poncho
+A trip to Colombia|bogota,coffee,emerald,cartagena,cumbia,arepa,orchid,andes,amazon,medellin,hammock,butterfly,salsa
+A trip to Ecuador|quito,galapagos,equator,tortoise,banana,andes,panama hat,cocoa,volcano,iguana,roses,condor,market
+A trip to Costa Rica|san jose,sloth,rainforest,volcano,toucan,coffee,zip line,butterfly,ox cart,turtle,surfing,pineapple,hot spring
+A trip to Cuba|havana,cigar,mambo,sugar cane,old cars,rum,baseball,trinidad,plantain,congas,sea wall,guitar,rumba
+A trip to Jamaica|kingston,reggae,jerk pork,bob marley,bobsled,beach,montego bay,blue peaks,ackee,sprinter,mango,waterfall,patois
+A trip to Puerto Rico|san juan,coqui,plantain,salsa,el yunque,old fort,beaches,roasted pork,coconut,hibiscus,ponce,parrot,coffee
+A trip to the Bahamas|nassau,conch,flamingo,pink sand,junkanoo,coral,swimming pig,snorkel,rum cake,pirate,yacht,breeze,turquoise
+A trip to South Korea|seoul,kimchi,taekwondo,hanbok,busan,bibimbap,drama,palace,ginseng,barbecue,chopsticks,pop music,jeju island
+A trip to Thailand|bangkok,elephant,pad thai,temple,monk,phuket,orchid,tuk tuk,floating,rice,siamese cat,massage,coconut
+A trip to Vietnam|hanoi,saigon,noodle soup,rice paddy,cone hat,mekong,lantern,water puppet,motorbike,bamboo,silk,dragon,lotus
+A trip to the Philippines|manila,coconut,jeepney,mango,tarsier,islands,coral,adobo,volcano,fiesta,lumpia,cebu,pearls
+A trip to Indonesia|jakarta,bali,komodo,java,batik,sumatra,volcano,orangutan,temple,gamelan,satay,nutmeg,rice terrace
+A trip to Nepal|kathmandu,everest,sherpa,yak,prayer flag,himalaya,temple,lentils,trekking,tiger,buddha,momos,monk
+A trip to Mongolia|genghis,yurt,horse,gobi desert,camel,eagle hunter,steppe,wrestling,throat song,falcon,fossils,mutton,archery
+A trip to New Zealand|auckland,wellington,kiwi,maori,sheep,rugby,hobbit,fjord,geyser,fern,glacier,haka,lamb
+A trip to Fiji|suva,coral reef,coconut,kava,sugar cane,lagoon,canoe,firewalking,snorkel,hibiscus,bula,rugby,palm
+A trip to Pakistan|karachi,lahore,islamabad,cricket,himalaya,mango,indus,biryani,kebab,painted bus,snow leopard,shawl,mosque
+A trip to Iran long called Persia|tehran,carpet,saffron,pistachio,caviar,poetry,mosaic,persepolis,garden,pomegranate,kebab,rose water,desert
+The life of an otter|river,slide,whiskers,playful,clams,kelp,webbed,thick fur,floating,pups,holding,burrow,swimmer
+The life of a raccoon|bandit,mask,trash can,ringed tail,clever,paws,crawfish,midnight,climbing,den tree,washing,chatter,kits
+The life of a skunk|stripe,spray,waddle,grubs,stinky,burrow,warning,tomato juice,foraging,bushy,kits,insects,dusk
+The life of a porcupine|quills,rodent,tree bark,barbed,waddling,salt lick,gnawing,climber,lonely,whining,needles,slowly,hemlock
+The life of a hedgehog|spines,rolled up,garden,snuffle,beetles,hibernate,hoglet,nocturnal,snout,slugs,leaf pile,england,prickly
+The life of a beaver|lodge,dam builder,flat tail,gnawing,aspen,stream,kits,engineer,teeth,swimming,slapping,pond,branches
+The life of a squirrel|acorn,bushy tail,scamper,oak tree,chatter,leaping,nest,burying,bird feeder,gray,nibble,branch,winter
+The life of a rabbit|burrow,cottontail,clover,hopping,long ears,warren,nibbling,thump,twitch,litter,garden,bunny,fluffy
+The life of a fox|cunning,red coat,den hole,vixen,hunting,bushy,pouncing,henhouse,kits,snowy,listening,swift,brush tail
+The life of a wolf|pack,howling,alpha,tundra,den site,hunting,pups,territory,gray coat,moonlit,tracking,caribou,loyal
+The life of a deer|antlers,fawn,doe,meadow,white tail,graceful,spotted,velvet,leaping,acorns,browse,alert,hooves
+The life of a moose|antlers,swamp,bullwinkle,dewlap,long legs,calf,pondweed,wading,enormous,maine,willow,shaggy,bellow
+The life of a buffalo|prairie,shaggy,herd,thunder,wallow,stampede,horned,plains,grazing,calves,sacred,nickel,hump
+The life of a camel|hump,desert,caravan,long lashes,spitting,thirsty,wide feet,bedouin,sahara,stubborn,saddle,oasis,bactrian
+The life of a giraffe|long neck,acacia,spotted,savanna,tallest,blue tongue,treetops,gallop,calf,graceful,ossicone,silent,patterned
+The life of a zebra|stripes,savanna,herd,stallion,braying,grassland,mane,gallop,foal,water hole,lion,pattern,migration
+The life of a hippopotamus|river,yawning,enormous,mud bath,tusks,grazing,africa,snorting,sunburn,calf,submerge,dangerous,barrel
+The life of a rhinoceros|horn,armor,charging,thick skin,wallow,savanna,poacher,oxpecker,grassland,calf,nearsighted,endangered,tough
+The life of a monkey|banana,swinging,grooming,treetop,chatter,long tail,playful,jungle,clever,troop,peeling,screech,acrobat
+The life of a gorilla|silverback,chest beat,knuckles,rainforest,gentle,leafy nest,troop,infant,mountain,strong,bamboo,koko,sign words
+The life of a panda|bamboo,china,black patch,cuddly,zookeeper,cub,chewing,thumb,snowy,sleepy,climbing,rare,rolling
+The life of a koala|eucalyptus,australia,joey,sleeping,pouch,gray fur,treetop,claws,slow moving,gum leaves,fuzzy,big nose,cling
+The life of a kangaroo|joey,pouch,hopping,outback,boxing,long tail,australia,leaping,mob,grassland,powerful,wallaby,jack
+The life of an armadillo|armor,digging,texas,rolled,ants,burrow,highway,quadruplets,grubs,long nose,claws,night,bony plates
+The life of a bat|cave,echoes,upside down,nocturnal,insects,flapping,colony,fruit,guano,belfry,flying,roosting,mosquito
+The life of a mole|tunnel,digging,velvet,nearly blind,earthworm,paws,garden,burrow,underground,molehill,snout,darkness,grubs
+The life of a mouse|cheese,whiskers,nibble,hole,squeak,trap,pantry,scurry,tiny,crumbs,long tail,field,quiet
+The life of a sheep|fleece,lamb,shearing,pasture,bleat,ewe lamb,shepherd,flock,mutton,grazing,woolly,meadow,bellwether
+The life of a pig|mud hole,snout,oinking,piglet,curly tail,slop,truffle,trotters,sty,corncob,squeal,clever,wilbur
+The life of a donkey|braying,long ears,stubborn,burro,cart,nativity,pack,jenny,gray,sure footed,eeyore,hooves,loyal
+The life of a turtle|shell,slowly,beach nest,pond log,basking,leathery,hatchling,ancient,snapping,swimming,box,sea grass,patient
+The life of a dolphin|clicking,leaping,pod,bottlenose,playful,echoes,flipper,blowhole,surfing,clever,rescue,ocean,whistle
+The life of a seal|flipper,barking,blubber,ice floe,pup,whiskers,diving,herring,basking,rocky shore,clapping,sleek,balance
+The life of a shark|fins,hunter,teeth,great white,hammerhead,gills,cartilage,circling,reef,nursery,bite,ancient,ocean
+The life of an octopus|tentacle,ink cloud,camouflage,eight arms,suckers,den,clever,squeeze,three hearts,crab dinner,coral,escape,jar
+The life of a salmon|upstream,leaping,spawning,river,silver,hatchery,grizzly,gravel,ocean,rapids,pink,smoked,ladder
+The life of a frog|lily pad,tadpole,croaking,hopping,pond,sticky,tongue,green,fly catcher,slimy,webbed,chorus,prince
+The life of a snake|slither,fangs,hissing,shedding,coiled,scales,venom,rattle,burrow,forked,basking,swallow,striped
+The life of an eagle|talons,soaring,nest,feathers,majestic,salmon,hooked beak,cliff,freedom,eaglet,hunting,bald,wingspan
+The life of an owl|hooting,midnight,wise,barn,silent wing,mouse,talons,feathers,big eyes,pellet,perch,snowy,head turn
+The life of a hummingbird|nectar,hovering,tiny,trumpet vine,feeder,ruby throat,buzzing,long bill,blossom,migrate,jewel,backwards,sugar
+The life of a robin|red breast,worm,blue egg,spring,nest,lawn,singing,cheerful,fledgling,migrate,orchard,dawn,berries
+The life of a crow|cawing,clever,shiny,black wing,cornfield,scarecrow,murder,tool user,roost,fable,pitcher,mischief,feather
+The life of a goose|honking,flying south,gander,gosling,feathers,pond,golden egg,hissing,migrate,grazing,webbed,down,formation
+The life of a duck|quacking,waddle,mallard,pond,duckling,webbed,bread crumb,feathers,diving,drake,puddle,marsh,bill
+The life of a rooster|crowing,sunrise,barnyard,comb,wattle,strutting,tail feather,spurs,fence post,proud,weathervane,hens,scratching
+The life of a turkey|gobble,wattle,strutting,drumstick,feathers,roost,pilgrims,snood,fan tail,wild,farmyard,jenny,cornmeal
+The life of a peacock|feathers,strutting,blue,fan tail,eyespot,proud,screaming,courtyard,peahen,shimmer,crest,india,display
+The life of a penguin|waddle,ice,huddle,tuxedo,antarctica,sliding,egg on feet,krill,diving,flippers,colony,emperor,chick
+The life of a flamingo|pink,one leg,shrimp,lagoon,long neck,flock,feathers,mud nest,florida,wading,algae,balancing,curved
+The life of a honeybee|hive,pollen,waggle,nectar,stinger,worker,queen,clover,honeycomb,buzzing,garden,wax,swarm
+The life of a worm|garden,soil,wiggle,compost,fish hook,robin,rain,tunnel,castings,segment,slimy,earth,pink
+The life of a dragonfly|wings,pond,shimmer,hovering,mosquito,nymph,cattail,darting,huge eyes,summer,reeds,jewel,hunter
+The life of a grasshopper|leaping,meadow,green,long legs,chirping,fable,wheat,summer,wings,hopping,field,locust,chewing
+The life of a seahorse|curly tail,coral,father,pouch,tiny,upright,seaweed,floating,snout,bony,drifting,armor,sea grass
+The life of a polar bear|ice,white fur,seal hunt,arctic,cub,swimming,huge paws,snow den,hungry,powerful,melting,tundra,black skin
+The life of a grizzly bear|salmon,claws,hump,berries,hibernate,cub,roaring,montana,den,honey,mountain,enormous,river
+The life of a lion|mane,roaring,pride,savanna,cub,lioness,king,napping,golden,hunting,paws,zebra,majestic
+The life of an elephant|trunk,tusks,herd,memory,peanut,ivory,africa,trumpet,gray,mud bath,wrinkles,matriarch,enormous
+The life of a house cat|purring,litter box,nap,windowsill,catnip,whiskers,mouse,meow,yarn,scratching,lap,tuna,curious
+The life of a hound dog|sniffing,long ears,baying,rabbit trail,porch,howling,loyal,hunting,floppy,drool,possum,bark,tracking
+The story of Rosa Parks|montgomery,bus seat,seamstress,arrest,boycott,courage,alabama,church,tired feet,equality,freedom,december,medal
+The story of Harriet Tubman|railroad,freedom,maryland,north star,lantern,spy,nurse,moses,night,quaker,courage,union army,ninety
+The story of Frederick Douglass|speech,abolition,newspaper,freedom,maryland,lincoln,reading,escape,author,rochester,fourth,orator,sailor
+The story of Molly Pitcher|cannon,monmouth,water,pitcher,battle,husband,heat,sergeant,jersey,brave,revolution,gunner,thirsty
+The story of Abigail Adams|letters,ladies,quincy,president,remember,farm,boston,laundry,john,braintree,advice,white house,smallpox
+The story of Dolley Madison|ice cream,turban,hostess,portrait,quaker,fire,james,parties,washington,carolina,rescue,british,drawing room
+The story of Eleanor Roosevelt|first lady,hyde park,franklin,column,human rights,shy,travel,united,radio,niece,courage,miner,allenswood
+The story of Jacqueline Kennedy|pillbox,pink suit,camelot,john,caroline,editor,france,horseback,gloves,tour,pearls,arlington,elegant
+The story of Queen Elizabeth the Second|corgi,crown,london,throne,philip,balmoral,windsor,handbag,horses,jubilee,mechanic,charles,brooch
+The story of Saint Nicholas|myra,bishop,gift,gold coins,chimney,stocking,sailors,children,santa,december,generous,secret,dowry
+The story of Saint Francis|assisi,animals,birds,wolf,italy,poverty,prayer,clare,friar,peace,leper,brother sun,manger
+The story of Saint Patrick|ireland,shamrock,shepherd,snakes,bishop,slave,pirates,march,dream,britain,faith,bells,escape
+The story of Mother Teresa|calcutta,nun,poor,sari,albania,hospice,nobel,prayer,kindness,slums,sisters,orphan,humble
+The story of Corrie ten Boom|watchmaker,haarlem,hiding place,holland,sister betsie,ravensbruck,forgive,closet,bible,speaker,family,courage,ration card
+The story of Anne Frank|diary,attic,amsterdam,kitty,hiding,bookcase,margot,otto,chestnut,writing,peter,whisper,hope
+The story of Florence Nightingale|lamp,nurse,crimea,owl,london,charts,hospital,soldiers,clean water,teacher,florence,letters,scutari
+The story of Clara Barton|red cross,battlefield,nurse,teacher,patent,wagon,bandages,missing,maryland,flood,angel,bullet,bostonts
+The story of Marie Curie|radium,poland,paris,polonium,nobel,pierre,laboratory,x ray truck,notebook,glowing,physics,daughter,chemist
+The story of Albert Einstein|relativity,violin,wild hair,princeton,germany,physics,patent,genius,sailboat,equation,energy,nobel,pipe
+The story of Isaac Newton|apple,gravity,prism,calculus,laws,cambridge,telescope,motion,england,plague,coins,knight,genius
+The story of Galileo|telescope,jupiter,italy,moons,pendulum,pisa,tower,sun spots,trial,stars,venus,inventor,blindness
+The story of the man who painted the night|vincent,sunflower,starry,ear,theo,arles,yellow,brush,holland,wheat field,cafe,letters,cypress
+The story of Michelangelo|sistine,david,marble,chisel,ceiling,florence,pope,scaffold,pieta,sculptor,rome,fresco,adam
+The story of Mozart|piano,austria,genius,opera,salzburg,sonata,wig,magic flute,vienna,requiem,father,symphony,figaro
+The story of Beethoven|deaf,symphony,bonn,moonlight,piano,vienna,ode to joy,temper,sonata,composer,ear trumpet,ninth,elise
+The story of Ray Charles|piano,georgia,blind,soul,florida,glasses,genius,raelettes,gospel,hit song,grammy,saxophone,braille
+The story of Stevie Wonder|harmonica,motown,piano,superstition,detroit,sunshine,braids,little,birthday,grammy,braille,drums,wonder
+The story of Louis Armstrong|trumpet,satchmo,jazz,new orleans,scat,handkerchief,cornet,wonderful,smile,chicago,gravel,parade,hello dolly
+The story of Elvis Presley|graceland,memphis,tupelo,jumpsuit,hound dog,guitar,sideburns,gospel,priscilla,las vegas,cadillac,blue suede,peanut
+The story of Dolly Parton|smoky,coat,jolene,butterfly,wig,rhinestone,cabin,books,banjo,porter,nine to five,tennessee,laughter
+The story of Patsy Cline|crazy,virginia,country,nashville,cowgirl,walking,airplane,pieces,opry,sweet dreams,alto,fringe,decca
+The story of Walt Disney|mickey,cartoon,snow white,anaheim,pencil,castle,oswald,missouri,trains,dumbo,studio,florida,imagine
+The story of Charlie Chaplin|derby hat,cane,mustache,silent,london,tramp,comedy,baggy,the kid,director,waddle,modern,city lights
+The story of Lucille Ball|redhead,comedy,desi,chocolate,conga,ethel,studio,new york,slapstick,cuba,vitamins,fred,giggles
+The story of Mister Rogers|sweater,sneakers,trolley,neighbor,puppet,king friday,piano,kindness,pittsburgh,goldfish,minister,feelings,daniel tiger
+The story of Jim Henson|muppet,kermit,puppet,big bird,piggy,felt,fozzie,sesame,green,rainbow,gonzo,labyrinth,fraggle
+The story of Doctor Seuss|cat in hat,green eggs,grinch,horton,lorax,rhyme,theodor,whoville,truffula,thneeds,sam i am,cartoon,springfield
+The story of Beatrix Potter|rabbit,lake,sheep farm,hedgehog,england,sketch,jemima,watercolor,mushrooms,tailor,benjamin,garden,squirrel
+The story of Laura Ingalls Wilder|prairie,cabin,pa's fiddle,almanzo,mary,wisconsin,blizzard,covered,sod house,rose,missouri,dakota,teacher
+The story of Mark Twain|riverboat,missouri,huck,tom,white suit,comet,humor,cigar,hannibal,hartford,nevada,lecture,frog
+The story of Charles Dickens|london,scrooge,oliver,tiny tim,factory,debt,copperfield,readings,railway,novels,ghosts,fog,pip
+The story of William Shakespeare|globe,stratford,hamlet,quill,sonnet,anne,london,romeo,stage,macbeth,playwright,bard,tempest
+The story of Jane Austen|novels,emma,bath,england,darcy,tea table,sisters,writing desk,ballroom,letters,bonnet,hampshire,persuade
+The story of Agatha Christie|mystery,poirot,marple,poison,orient,mousetrap,devon,nile,pharmacy,missing,detective,typewriter,archie
+The story of Anne Sullivan|helen,teacher,water pump,perkins,braille,orphan,ireland,miracle,tewksbury,fingers,patience,college,glasses
+The story of Sacagawea|shoshone,baby,lewis,clark,interpreter,river,horses,missouri,canoe,dollar coin,beaver tail,pacific,brother
+The story of Pocahontas|virginia,powhatan,jamestown,john rolfe,england,matoaka,corn,tobacco,rebecca,peace,london,thomas,playful
+The story of Geronimo|apache,arizona,warrior,canyon,surrender,mexico,medicine,mountains,parade,escape,family,rifle,fort sill
+The story of Sitting Bull|lakota,dakota,vision,warrior,canada,bighorn,buffalo,chief,standing rock,eagle,peace pipe,custer,holy man
+The story of Chief Joseph|nez perce,oregon,montana,canada,retreat,winter,surrender,horses,wallowa,peace,tired heart,speech,thunder
+The story of Sequoyah|cherokee,alphabet,syllabary,talking leaf,tennessee,silver,newspaper,turban,daughter,georgia,oklahoma,symbols,pipe
+The story of Amelia Earhart|pilot,kansas,atlantic,airplane,scarf,goggles,lockheed,pacific,howland,freckles,navigator,solo flight,mystery
+The story of Charles Lindbergh|spirit,paris,pilot,atlantic,solo,minnesota,lucky lindy,sandwich,airmail,sleepless,parade,new york,anne
+The story of Neil Armstrong|moon,apollo,ohio,pilot,small step,eagle,buzz,houston,bootprint,gemini,astronaut,quiet,hero
+The story of John Glenn|orbit,friendship,ohio,marine,senator,astronaut,shuttle,mercury,annie,pilot,capsule,fireflies,parade
+The story of Sally Ride|astronaut,physics,challenger,shuttle,tennis,robot arm,california,pioneer,teacher,space,houston,books,june
+The story of Jacques Cousteau|diver,calypso,ocean,red cap,france,aqualung,shark,coral,camera,submarine,silent world,explorer,dolphin
+The story of Jane Goodall|chimpanzee,gombe,africa,notebook,termite,tool use,forest,greybeard,london,ponytail,jubilee,patience,binoculars
+The story of John Muir|yosemite,mountains,sequoia,glacier,walking,scotland,nature,beard,sierra club,alaska,journal,eyesight,wilderness
+The story of Theodore Roosevelt|teddy bear,rough rider,big stick,glasses,ranch,moose,canal,parks,cuba,dakota,asthma,mustache,safari
+The story of Abraham Lincoln|log cabin,honest,beard,tall hat,kentucky,mary todd,lawyer,penny,tad,illinois,emancipate,wrestler,theater
+The story of George Washington|mount vernon,general,false teeth,cherry tree,martha,virginia,river,president,dollar,surveyor,valley forge,horse,farewell
+The story of Thomas Jefferson|monticello,quill pen,virginia,louisiana,violin,books,inventor,president,macaroni,garden,paris,july,nickel
+The story of Martin Luther|wittenberg,hammer,bible,monk,germany,hymn,pope,worms,castle,mighty,reform,katharina,thunder
+The story of Billy Graham|crusade,evangelist,stadium,carolina,preacher,bible,ruth,invitation,president,radio,dairy farm,choir,wheaton
+The story of Gandhi|india,salt march,peace,spinning,sandals,fasting,prayer,lawyer,glasses,cotton,walking,africa,independence
+The story of Nelson Mandela|prison,president,island,freedom,africa,forgive,rugby,garden,lawyer,peace,village,nobel,patience
+The story of Winston Churchill|london,cigar,victory,bulldog,speech,blitz,painter,blood,clementine,bow tie,radio,finest hour,tears
+The story of Marco Polo|venice,china,kublai khan,silk,spices,camels,caravan,desert,prison,journey,jade,father,paper money
+The story of Christopher Columbus|nina,pinta,santa maria,spain,isabella,genoa,island,compass,indies,october,sailor,atlantic,storms
+The story of Blackbeard|pirate,smoking,carolina,cutlass,ship,revenge,teach,treasure,cannon,caribbean,fuses,ocracoke,fearsome
+Words that begin with BL|blanket,blossom,blizzard,blender,blueberry,blister,blacksmith,blessing,blouse,bleachers,blunder,blink,blemish
+Words that begin with BR|bracelet,broccoli,brother,bridge,breakfast,brownie,bronco,brilliant,bruise,brush,breeze,bramble,bracket
+Words that begin with CH|cheese,chicken,chocolate,cheerful,chimney,chapter,charcoal,cherish,chipmunk,channel,champion,checkers,chestnut
+Words that begin with CL|clover,cloud,clarinet,classroom,clatter,climate,clothespin,clumsy,clever,cluster,clinic,cleaning,clapping
+Words that begin with CR|cracker,cricket,crocodile,crayon,cradle,cranberry,crescent,crystal,cruise,crumble,crooked,crutches,creamy
+Words that begin with DR|dragon,drawer,dresser,driveway,dripping,drummer,dream,drought,drizzle,drama,drugstore,drifting,dreary
+Words that begin with FL|flannel,flower,flamingo,flute,flashlight,flavor,floating,flicker,flounder,flurry,flyswatter,flood,fleece
+Words that begin with FR|freckle,friend,frosting,freedom,french fry,fringe,frigid,fragile,freeway,freezer,fruitcake,frantic,frame
+Words that begin with GL|glasses,glitter,glove,glory,glacier,glimmer,globe,glider,gloomy,glossy,glance,gleaming,glue stick
+Words that begin with GR|grandma,grapefruit,gravy,grateful,grocery,griddle,graduate,green bean,grumpy,gravel,gracious,grill,grass
+Words that begin with PL|plumber,planet,platter,playground,pleasant,plywood,pleated,pliers,plastic,plaza,plentiful,plunger,pluck
+Words that begin with PR|pretzel,princess,present,promise,prairie,printer,practice,precious,prancing,probably,propeller,prune,proud
+Words that begin with SC|scarf,scooter,school,scallop,scamper,scarlet,scissors,scrapbook,scramble,scribble,scoundrel,scientist,scold
+Words that begin with SH|shampoo,shovel,sheriff,shiver,shoelace,shortcake,shutter,shelter,shadow,shrimp,shepherd,sherbet,shuffle
+Words that begin with SK|skillet,skeleton,skateboard,sketch,skirt,skylight,skinny,skyscraper,skipping,skunk,skydiver,skeptic,skewer
+Words that begin with SL|slipper,sleeping,slender,slapstick,slingshot,sluggish,slogan,slice,slowpoke,slush,sleigh,slam dunk,slumber
+Words that begin with SM|smile,smoke,smooth,smudge,smother,smuggler,smart,smash,smitten,small talk,smorgasbord,smelling,smithy
+Words that begin with SN|sneakers,sniffle,snowflake,snapshot,snoring,snuggle,sneeze,snippet,snorkel,snail,snicker,snooping,snack
+Words that begin with SP|spaghetti,sparkle,spider,spinach,sprinkle,spotlight,sponge,spelling,splendid,spatula,sprout,spicy,speech
+Words that begin with ST|strawberry,station,stocking,stubborn,storybook,stapler,statue,steamer,stitching,stomach,stranger,stadium,stove
+Words that begin with SW|sweater,swimming,sweetheart,swallow,switch,swivel,swamp,sweeping,swindler,sword,swift,swordfish,swollen
+Words that begin with THR|throne,thread,thrifty,thrill,throat,thresher,three,thriller,throng,throttle,through,thrashing,throwing
+Words that begin with TR|trumpet,tractor,treasure,triangle,trolley,trophy,trouble,traffic,trampoline,truffle,travel,tribute,trousers
+Words that begin with TW|twinkle,twelve,twilight,twister,twins,twenty,tweezers,tweed,twirling,twig,twosome,twice,twitch
+Words that begin with WH|whistle,whisper,wheelchair,whiskers,wheat,whimper,whirlwind,whale,whittle,white lie,wharf,wholesome,whipping
+Words that begin with QU|queen,quilt,quarter,quicksand,quiet,quartet,quiver,question,quill,quaint,quench,quarrel,quotation
+Words that end in OW|rainbow,pillow,meadow,shadow,willow,sparrow,elbow,burrow,tomorrow,marshmallow,narrow,window,yellow
+Words that end in LE|candle,puzzle,bubble,turtle,maple,pickle,thistle,bundle,giggle,saddle,needle,castle,ruffle
+Words that end in ET|basket,bucket,trumpet,blanket,ticket,velvet,closet,racket,sonnet,locket,garnet,cricket,puppet
+Words that end in ER around the house|shower,toaster,drawer,washer,blender,cooler,heater,dresser,sweeper,strainer,hammer,poster,planter
+Words that end in O|piano,tomato,potato,banjo,volcano,buffalo,tornado,flamingo,mango,bingo,cello,domino,radio
+Words that end in A|banana,pasta,gorilla,umbrella,camera,vanilla,panda,sofa,opera,lasagna,tiara,idea,pizza
+Words that end in IC|magic,music,picnic,attic,traffic,garlic,comic,plastic,arctic,fabric,mosaic,clinic,panic
+Words that end in OUS|famous,nervous,generous,delicious,curious,jealous,dangerous,enormous,precious,marvelous,hideous,poisonous,humorous
+Words that end in ACK and OCK|backpack,haystack,shamrock,peacock,hammock,flapjack,warlock,padlock,racetrack,paddock,livestock,knapsack,hopscotch
+Words that begin with rain and wind|rainbow,windmill,raincoat,windshield,raindrop,windpipe,rainfall,windbreaker,rainforest,windfall,rainstorm,windsock,windowpane
+Words that begin with sea|seashell,seaweed,seafood,seahorse,seagull,sea lion,seaport,seasick,seaside,seaplane,seafarer,sea salt,sea urchin
+Words that begin with day and night|daylight,nightgown,daydream,nightmare,daybreak,nightstand,daycare,nightfall,daytime,nightclub,night owl,day trip,nightlight
+Words that begin with home and house|homework,housecoat,homemade,housefly,homesick,housewife,hometown,houseboat,homeland,housework,home run,houseplant,homeroom
+Words that begin with book and paper|bookshelf,paperback,bookmark,paperweight,bookworm,papercut,bookcase,paper clip,bookstore,papergirl,bookkeeper,paper doll,bookend
+Words that begin with head and hair|headache,hairbrush,headlight,hairpin,headband,haircut,headline,hairspray,headphones,hairnet,headboard,hairdo,headstrong
+Words that begin with back|backpack,backyard,backbone,backstage,backhoe,backfire,background,backseat,backdoor,backspace,backstroke,backtrack,backhand
+Words that begin with air|airplane,airport,airmail,airtight,airline,airbag,airwaves,aircraft,airship,airfield,airsick,airbrush,airlift
+Words that begin with eye and ear|eyebrow,earring,eyelash,earthworm,eyelid,earmuffs,eyeglass,earache,eyesight,earphone,eyeball,earplug,eye patch
+Words that begin with horse|horseshoe,horseback,horsefly,horseradish,horseplay,horsepower,horsehair,horse show,horseman,horse trailer,horse sense,horse barn,horsetail
+Words that begin with dog and cat|doghouse,catnip,dogwood,catfish,dog collar,cattail,dog tag,catwalk,dogsled,catcher,dogtrot,cat burglar,dog biscuit
+Words that begin with bird and fish|birdhouse,fishhook,birdbath,fishbowl,birdseed,fish tank,birdcage,fishnet,birdsong,fishpond,bird dog,fish fry,birdbrain
+Words that begin with door, bed and table|doorbell,bedroom,tablecloth,doormat,bedspread,tablespoon,doorstep,bedtime,tabletop,doorway,bedbug,doorknob,bedrock
+Words that begin with apple, corn and pea|applesauce,cornbread,peanut,apple pie,cornstalk,pea soup,cornmeal,apple tree,peacock,cornfield,pea pod,cornflower,apple butter
+Words that begin with sweet and honey|sweetheart,honeycomb,sweet tea,honeymoon,sweet corn,honeydew,sweetgrass,honeybee,sweet pea,honeysuckle,sweetmeats,honey mustard,sweet tooth
+Words that begin with up and down|upstairs,downtown,upside,downpour,upbeat,downhill,uproar,downstream,uphill,downsize,uptown,downwind,upstage
+Words that begin with out and in|outfield,inside,outlaw,inchworm,outdoors,income,outlet,indoors,outfit,insight,outgrow,input,outcome
+Words that begin with key, lock and ring|keyboard,locksmith,ringleader,keyhole,locker,ringmaster,keychain,ringworm,locket,keystone,ringtone,keynote,lockjaw
+Words that begin with sand and stone|sandbox,stonewall,sandpaper,stonework,sandcastle,stoneware,sandwich,sandstorm,stone age,sandpiper,stone cold,sandal,sand dollar
+Words that begin with gold and silver|goldfish,silverware,golden,silversmith,goldenrod,gold mine,silver fox,goldfinch,gold medal,silverfish,gold dust,gold leaf,silver screen
+Words that begin with wood and tree|woodpecker,treetop,woodwork,tree frog,woodland,treehouse,woodshed,tree trunk,woodwind,tree line,woodpile,tree sap,wood stove
+Words that begin with some, any and every|someone,anything,everybody,somehow,anyway,everyday,somewhere,anybody,everything,sometimes,anymore,everywhere,someday
+Words that begin with super|superman,superstar,supermarket,supervisor,superpower,supernova,superb,superhero,supersonic,superhuman,superglue,superior,superwoman
+Words that begin with tele and micro|telephone,microphone,television,microscope,telescope,microwave,telegram,microchip,telepathy,microbe,telegraph,microfilm,telethon
+Words that begin with re|recipe,repair,remember,reward,return,rescue,reflect,record,refresh,report,remodel,replace,request
+Words that begin with un|unhappy,unlock,unwrap,unpack,unusual,unfair,uncover,unlucky,untangle,unzip,unfold,unknown,untie
+Words that begin with dis and mis|disappear,mistake,discover,misplace,dishonest,mischief,dislike,misspell,discount,misfit,disguise,mislead,distant
+Words that begin with pre and post|preheat,postcard,preview,postpone,preschool,postage,prepare,postmark,predict,poster,prevent,postman,prefix
+Words that hide the word ant|elephant,pants,giant,lantern,infant,mantle,merchant,panther,pageant,antler,santa,servant,banter
+Words that hide the word art|heart,party,smart,chart,artist,cartoon,garter,quarter,martian,apart,tartan,artichoke,start
+Words that hide the word ear|pearl,heart,bearded,search,weary,learn,beard,earring,gear,yearbook,earthquake,clearing,spear
+Words that hide the word ring|string,spring,earring,bring,steering,wandering,herring,firing,caring,daring,fringe,syringe,offering
+Words that hide the word age|garage,cabbage,village,package,message,sausage,cottage,luggage,bandage,courage,stage,wagered,savage
+Words that hide the word old|folder,golden,soldier,holder,scold,marigold,household,blindfold,moldy,threshold,bolder,older,colder
+Words that hide the word ten|kitten,often,listen,tennis,mitten,attend,gluten,tender,molten,potent,written,rotten,antenna
+Words with a V in the middle|river,seven,cover,velvet,evening,favorite,heaven,lavender,beaver,savings,clover,oven,novel
+Words with a Z in them|lizard,puzzle,pretzel,zipper,blizzard,horizon,dozen,wizard,drizzle,zebra,breeze,trapeze,gazebo
+Words with an X in them|taxi,mixer,saxophone,relax,oxygen,texture,exhausted,boxing,explore,mexico,axle,waxing,sixteen
+Words with a J in them|jacket,major,banjo,ninja,enjoy,jungle,project,pajamas,jigsaw,injury,jelly,object,majesty
+Words with a soft C|circus,city,pencil,celery,cereal,cinema,palace,circle,celebrate,recipe,icing,lettuce,bicycle
+Words with PH that sounds like F|phone,dolphin,elephant,alphabet,photo,nephew,trophy,pharmacy,graph,gopher,phantom,orphan,sapphire
+Words with GH that you can hear or not|laughter,daughter,enough,naughty,tough,midnight,cough,neighbor,rough,sleigh,ghost,thought,weigh
+Words with a silent letter L or T|whistle,salmon,castle,walking,listen,almond,wrestle,chalk,fasten,folks,bustle,calf,bristle
+Words with two syllables and a smile|giggle,happy,sunny,tickle,cuddle,silly,jolly,merry,bubbles,cheerful,wiggle,playful,peachy
+Words with four syllables|watermelon,caterpillar,television,alligator,motorcycle,macaroni,information,mozzarella,dandelion,pepperoni,escalator,avocado,supermarket
+Words that are the same forward and back|kayak,level,racecar,noon,radar,civic,madam,rotor,refer,solos,stats,tenet,deed
+Words that are spelled almost alike|desert,dessert,quiet,quite,angel,angle,loose,lose,breath,breathe,trail,trial,diary
+Everything tomato|ketchup,salsa,marinara,vine,cherry,beefsteak,slicing,garden,juice,bisque,sauce,sun dried,roma
+Everything potato|french fry,mashed,baked,chips,skins,tater tots,salad,scalloped,hash brown,russet,pancakes,gnocchi,eyes
+Everything apple|cider,sauce,orchard,core,crisp,peeler,dumpling,worm,caramel,granny,strudel,butter,teacher
+Everything banana|split,bread,peel,pudding,monkey,bunch,smoothie,plantain,cream pie,chips,tropical,yellow,foster
+Everything strawberry|shortcake,jam,patch,sundae,daiquiri,seeds,basket,milkshake,festival,rhubarb,cream,june,chocolate
+Everything lemon|lemonade,zest,meringue,sour,squeeze,wedge,drops,yellow,pledge,chicken,pucker,curd,lozenge
+Everything orange the fruit|juice,peel,marmalade,florida,navel,vitamin,grove,zest,segment,mandarin,blossom,sherbet,smoothie
+Everything corn|popcorn,cob,husk,bread,tortilla,chowder,silk,fritter,kernel,maze,syrup,starch,hominy
+Everything chicken|nuggets,wings,drumstick,noodle soup,roasted,dumplings,coop,fried steak,pot pie,salad,feathers,casserole,gravy
+Everything cheese|grated,cracker,melted,pizza,mouse,fondue,slices,holes,macaroni,burger,puffs,curds,dairy
+Everything bread|slice,crust,toast,dough,yeast,loaf,crumbs,butter,bakery,sandwich,basket,kneading,stuffing
+Everything milk|glass,cow,carton,shake,chocolate,mustache,cereal,dairy,bottle,creamy,cookies,powdered,calcium
+Everything butter|churn,melting,toast,salted,popcorn,biscuit,knife,dish,peanut,cookies,stick,frosting,creamy
+Everything salt|shaker,ocean,pretzel,pepper,preserve,cracker,grinder,mine,sprinkle,popcorn,brine,pinch,wound
+Everything honey|bees,comb,sticky,biscuit,golden,jar,clover,dipper,nectar,bear,tea,hive,mustard
+Everything peach|cobbler,fuzzy,georgia,pit,orchard,jam,nectarine,cream,blossom,summer,juicy,pickled,melba
+Everything pumpkin|pie,patch,jack o lantern,seeds,latte,carving,vine,muffin,spice,carriage,orange,stem,october
+Everything carrot|cake,rabbit,stick,juice,peeler,coin,snowman nose,roasted,garden,soup,eyesight,leafy top,orange
+Everything onion|rings,tears,soup,slicing,layers,sweet,vidalia,bulb,chives,breath,scallion,powder,grilled
+Everything bacon|sizzle,strip,crispy,breakfast,grease,smoked,skillet,lettuce,wrapped,maple,turkey,canadian,jam
+Everything ham|glazed,sandwich,spiral,holiday,smoked,biscuit,honey,bone soup,cloves,pineapple,country,slices,swiss
+Everything hamburger|bun,patty,pickles,ketchup,grill,cheese,onion,french fry,mustard,lettuce,drive in,tomato,double
+Everything pizza|crust,pepperoni,mushroom,delivery,cheese,sauce,oven,slices,sausage,box,topping,anchovy,pineapple
+Everything rice|steamed,pudding,wild,fried,paddy,brown,cooker,grain,chopsticks,wedding,cakes,sushi,pilaf
+Everything beans|baked,chili,pinto,burrito,soup,refried,cornbread,green,kidney,jelly,sprouts,string,lima
+Everything vanilla|ice cream,bean,extract,orchid,pudding,wafer,frosting,scented,custard,mexico,candle,latte,sugar
+Everything coffee|beans,mug,grinder,cream,filter,roasted,morning,espresso,drip,cafe,sugar,caffeine,refill
+Everything salad|lettuce,dressing,crouton,tomato,tongs,caesar,radish,cucumber,bowl,chef,tossed,vinegar,potato
+Everything pie|crust,pan,meringue,slice,cherry,rolling pin,lattice,pecan,filling,bakery,custard,whipped,oven
+Everything cake|layers,candles,frosting,birthday,sponge,slice,wedding,batter,sprinkles,bundt,oven,cherry top,flour
+Everything cookie|dough,jar,chips,oatmeal,milk,cutter,sprinkles,sugar,baking,crumbs,monster,ginger,wafer
+Everything doughnut|glazed,hole,sprinkles,jelly,coffee,police,frying,sugar,maple bar,twist,dozen,bakery,cinnamon
+Everything ice cream|cone,scoop,sundae,cherry,truck,melting,vanilla,freezer,sprinkles,float,brain freeze,banana,fudge
+Everything popcorn|kernel,butter,movies,salted,microwave,bucket,popping,caramel,string,fluffy,husk,skillet,kettle
+Everything turkey dinner|stuffing,gravy,drumstick,roasting,basting,cranberry,leftover,wishbone,carving,yams,platter,oven bag,napping
+Everything water|faucet,glass,rain,thirsty,bottle,pipe,fountain,ocean,splash,ice cube,river,hose,drip
+A day with a baker|oven mitt,flour,early,dough,loaves,rolling,customers,pastry,apron,yeast,icing,counter,cinnamon
+A day with a barber|clippers,razor,haircut,mirror,cape,shave,sideburns,comb,stripes,customer,mustache,scissors,talc powder
+A day with a carpenter|hammer,sawdust,lumber,nails,measure,sanding,blueprint,level,chisel,ladder,workbench,hinges,clamp
+A day with a cashier|register,change,barcode,coupon,receipt,groceries,bagging,dollars,customer,scanner,quarters,line up,drawer
+A day with a dentist|molar,drill,cavity,floss,x ray,mouthwash,toothpaste,gums,crown,mirror,cleaning,braces,chair
+A day with a farmer|tractor,rooster,chores,milking,hayloft,overalls,plowing,harvest,barn,fences,sunrise,feed sack,livestock
+A day with a fisherman|nets,harbor,bait,trawler,lobster,tide,anchor,captain,catch,rubber boots,seagulls,dawn,reel
+A day with a janitor|mopping,broom,bucket,keys,trash can,polish,hallway,light bulb,vacuum,dustpan,sponge,repair,windows
+A day with a librarian|catalog,shelves,borrow,whisper,due date,story hour,returns,novels,computer,reading,index,volumes,braille
+A day with a mail carrier|letters,packages,stamps,route,mailbox,satchel,delivery,postcard,barking dog,address,bills,weather,parcel
+A day with a mechanic|wrench,engine,grease,tires,oil change,brakes,battery,garage,toolbox,spark plug,muffler,jack,radiator
+A day with a nurse|bandage,pulse,thermometer,medicine,chart,clinic,scrubs,patient,injection,kindness,stitches,night shift,comfort
+A day with a pharmacist|pills,bottle,label,refill,dosage,tablets,syrup,counter,vitamins,insurance,allergy,capsule,advice
+A day with a pilot|cockpit,runway,takeoff,altitude,landing,clouds,radio,copilot,throttle,turbulence,wings,uniform,flight plan
+A day with a plumber|pipes,leak,wrench,faucet,drain,plunger,toilet,sink,gasket,water heater,sewer,puddle,valve
+A day with a police officer|badge,siren,patrol,handcuffs,radio,traffic,uniform,report,protect,ticket,flashlight,whistle,cruiser
+A day with a teacher|chalk,lesson,homework,recess,grades,spelling,apple,students,eraser,reading,desk,field trip,patience
+A day with a veterinarian|puppy,vaccine,kitten,leash,paws,bandage,checkup,parrot,stitches,biscuits,fleas,horse,gentle
+A day with a zookeeper|feeding,elephant,cages,monkeys,buckets,penguins,lions,cleaning,visitors,hay bale,reptile,giraffe,tigers
+A day with a locksmith|keys,deadbolt,locked out,safe,tumbler,picks,door knob,hinge,copies,combination,latch,security,padlock
+A day with a shoemaker|leather,laces,soles,heels,stitching,hammer,polish,boots,buckle,sandals,awl,tongue,glue pot
+A day with a tailor|needle,thread,hem,measure,buttons,pins,thimble,suit,fabric,lining,cuffs,scissors,zipper
+A day with a ranch hand|lasso,saddle,cattle,branding,fence,bunkhouse,spurs,horses,corral,chaps,hay bales,campfire,roundup
+A day with a clockmaker|gears,springs,pendulum,chimes,cuckoo,hands,winding,tweezers,tick tock,numerals,repair,watches,magnify
+A day with a seamstress|bobbin,pattern,gown,hemline,lace,pincushion,ruffles,sewing,satin,thread,pleats,thimble,curtains
+A day with a radio announcer|microphone,music,headphones,station,news,request,commercial,listeners,weather,on the air,records,morning,traffic
+A day with an astronaut|rocket,orbit,helmet,gravity,floating,launch,capsule,moonwalk,space suit,countdown,planet,oxygen,station
+A day with an electrician|wires,outlet,fuse box,switch,voltage,ladder,current,pliers,insulation,breaker,lamp,socket,copper
+A day with an eye doctor|eye chart,glasses,lenses,pupil,drops,vision,frames,retina,cataract,exam,glaucoma,contacts,light
+Learning to knit|needles,yarn,stitches,scarf,purl,mittens,pattern,cast on,wool,ball,dropped,sweater,rows
+Learning to read braille|dots,fingertips,cells,letters,slate,stylus,touch,pages,contraction,practice,louis,raised,volumes
+Learning to ride a bicycle|pedals,balance,helmet,training,wobble,handlebars,knee pads,chain,sidewalk,brakes,kickstand,scrape,proud
+Learning to play the piano|scales,keys,chords,bench,practice,pedal,melody,recital,fingers,sheet music,metronome,teacher,duet
+Learning to play the guitar|strum,chords,strings,picks,frets,tuning,calluses,campfire,capo,rhythm,songs,strap,practice
+Learning to type|keyboard,home row,fingers,letters,space bar,shift,speed,accuracy,practice,mistakes,sentence,enter,words
+Learning to sew|needle,thread,buttons,hem,pinned,patches,fabric,scissors,thimble,knots,quilt,pillow,seam
+Learning to skate|blades,wobbly,rink,falling,balance,gliding,laces,mittens,helmet,railing,spinning,bruises,frozen
+Learning to sing|breathe,scales,melody,choir,harmony,pitch,solo,warm up,lyrics,humming,soprano,practice,microphone
+Learning to juggle|beanbags,toss,catch,circus,rhythm,practice,dropping,scarves,clowns,three balls,hands,balance,laughter
+Learning to paint|brushes,easel,canvas,mixing,colors,smock,water jar,landscape,portrait,strokes,palette,messy,framed
+Learning to whittle|pocketknife,pine,shavings,porch,careful,carving,whistle,figures,thumb,blade,sanding,grandpa,basswood
+Learning to sail|mast,rudder,wind,knots,anchor,tiller,life jacket,tacking,harbor,capsize,ropes,captain,breeze
+Learning to garden|trowel,seeds,watering,compost,weeds,sprouts,gloves,sunshine,tomatoes,mulch,worms,harvest,planting
+Learning to use a cane|tapping,curb,sidewalk,corner,crossing,stairs,listen,traffic,practice,folding,landmark,confident,travel
+Learning to bake bread|yeast,flour,knead,rising,oven,loaf,crust,warm water,dough,butter,buttered pan,towel,patience
+Learning to make candles|wax,wick,melting,mold,scent,pouring,lavender,jars,dipping,beeswax,cooling,vanilla,thermometer
+Learning to make jewelry|beads,wire,clasp,pliers,string,earrings,pearls,pendant,charms,bracelet,crystal,silver,turquoise
+Learning to weave a basket|reeds,splints,soaking,handle,willow,pattern,twining,rim,sweetgrass,picnic,strands,base,patience
+Learning to play the drums|sticks,cymbals,snare,rhythm,beat,bass,pedal,loud,practice,marching,solo,stool,neighbors
+Learning to play the harmonica|blues,breath,reeds,pocket,train song,campfire,draw,blow,chords,cowboy,melody,holes,bending
+Learning to save money|piggy bank,budget,coins,interest,goals,allowance,coupons,account,patience,spending,needs,deposit,jar
+Learning to fly a kite|string,wind,tail,breezy,meadow,tangled,running,diamond,ribbons,soaring,spool,clouds,treetop
+Learning to play checkers|board,red,black,jump,king me,squares,diagonal,corner,winner,captured,grandpa,moves,strategy
+Feeling lonely|quiet,missing,phone call,letter,empty,window,friend,hug,visit,memories,evening,company,prayer
+Feeling thankful|blessings,family,prayer,supper,health,friends,sunshine,thank you,smile,shelter,giving,kindness,count
+Feeling brave|courage,lion,stand up,heart,hero,rescue,strong,bold,firm,climb,daring,fearless,honest
+Feeling shy|blushing,quiet,whisper,hiding,corner,nervous,new school,looking down,gentle,smile,slowly,friend,introduce
+Feeling angry|stomp,frown,red face,shout,slam,count to ten,breathe,temper,argue,sorry,forgive,calm down,clenched
+Feeling excited|jumping,giggle,birthday,surprise,butterflies,cheering,present,vacation,countdown,clapping,wiggle,awake,tomorrow
+Feeling proud|medal,graduate,trophy,smile,applause,finished,diploma,standing,parents,effort,certificate,ribbon,success
+Feeling jealous|envy,green eyed,sister,attention,wishing,compare,new toy,pout,unfair,sharing,grateful,rival,grumble
+Feeling peaceful|stream,breeze,quiet,sunset,hammock,prayer,garden,gentle,stillness,soft music,porch,resting,calm
+Feeling hopeful|sunrise,tomorrow,dream,wishes,prayer,rainbow,candle,promise,seedling,believe,bright,waiting,good news
+Feeling homesick|letters,mother,pillow,camp,photograph,tears,phone,cooking,bedroom,puppy,familiar,far away,counting
+Feeling surprised|gasp,wide eyes,party,present,jump,shout,wow,secret,sudden,laughter,unexpected,visitor,hidden
+Feeling generous|sharing,gifts,giving,donate,helping,charity,kindness,open hand,volunteer,neighbor,basket,blessing,coins
+Feeling nervous|sweaty,butterflies,shaking,stage,nail biting,speech,test day,pacing,breathe,interview,stutter,dentist,worry
+Feeling confused|puzzled,lost,map,question,scratch,mixed up,backwards,riddle,directions,foggy,frown,help,wondering
+Feeling stubborn|mule,refuse,crossed arms,never,no way,argue,bossy,insist,heels,opinion,toddler,determined,frown
+Adam and Eve|garden,serpent,apple,rib,eden,fig leaf,tempted,creation,naming,animals,cherubim,paradise,tree of life
+Cain and Abel|brothers,offering,field,jealous,shepherd,farmer,keeper,lambs,wander,anger,altar,mark,firstborn
+The Tower of Babel|bricks,language,confused,builders,heaven,scattered,city,nations,proud,tongues,mortar,shinar,height
+Abraham and Sarah|promise,stars,isaac,laughter,tent,journey,hebron,servant,blessing,desert,covenant,altar,nations
+Jacob's ladder|angels,pillow,stone,dream,heaven,bethel,esau,stew,blessing,twins,climbing,promise,night
+Moses in the basket|reeds,river,pharaoh,daughter,miriam,sister,baby,hebrew,palace,floating,rescued,mother,bulrush
+The burning bush|moses,sandals,holy ground,flames,shepherd,sinai,voice,staff,serpent,midian,mountain,calling,egypt
+The plagues of Egypt|frogs,locusts,darkness,hail,gnats,pharaoh,boils,livestock,river,blood,flies,passover,stubborn
+Crossing the Red Sea|moses,chariots,waves,dry ground,israel,pharaoh,staff,miriam,tambourine,egyptian,cloud,pillar,escape
+The walls of Jericho|trumpets,joshua,marching,shout,seven,priests,rahab,scarlet,spies,tumbled,silence,victory,rams horn
+Samson and Delilah|strength,haircut,pillars,lion,temple,riddle,honey,blinded,ropes,jawbone,foxes,nazirite,betrayed
+The fiery furnace|shadrach,meshach,abednego,golden,statue,angel,flames,babylon,bow down,faithful,unharmed,king,hottest
+Elijah and the ravens|brook,bread,drought,widow,flour,ahab,jezebel,chariot,whirlwind,mount carmel,prophet,elisha,altar
+King Solomon|wisdom,temple,proverbs,sheba,gold,throne,cedar,riches,peacocks,ivory,baby,judgment,songs
+The wise men|gold,myrrh,star,camels,herod,gifts,journey,east,jerusalem,treasure,worship,warned,incense
+John the Baptist|locusts,honey,jordan,camel hair,river,desert,repent,prophet,elizabeth,zechariah,dove,baptize,leather
+The loaves and fishes|five,baskets,hungry,crowd,thousand,lunch,leftovers,hillside,disciples,blessing,bread,sharing,boy
+Walking on the water|peter,boat,storm,waves,sinking,faith,disciples,galilee,night,ghost,save me,wind,reach out
+The Good Samaritan|robbers,priest,levite,donkey,bandages,inn,neighbor,jericho,oil,mercy,wounded,coins,kindness
+The prodigal son|pigs,father,robe,feast,ring,brother,famine,wasted,forgiven,running,fatted calf,home,inheritance
+The lost sheep|shepherd,ninety nine,flock,searching,shoulders,rejoice,wolves,hillside,found,wandered,staff,pasture,parable
+Zacchaeus in the tree|sycamore,climb,jericho,tax man,short,crowd,come down,dinner,repaid,salvation,branches,half,wealthy
+The blind man sees|bartimaeus,mud,siloam,wash,jericho,healed,beggar,faith,shouting,mercy,eyes,pool,believe
+Mary and Martha|sister,kitchen,listening,bethany,lazarus,busy,serving,perfume,dishes,worried,better,guest,friends
+The last supper|bread,wine,upper room,disciples,washing,feet,betrayal,passover,judas,basin,towel,remember,covenant
+The empty tomb|stone,sunday,angel,risen,mary,garden,linen,guards,spices,peter,running,alive,earthquake
+Paul and Silas in prison|singing,earthquake,chains,jailer,midnight,hymns,baptized,philippi,doors,beaten,believe,lydia,macedonia
+Jazz music|saxophone,trumpet,swing,scat,bass,brushes,ragtime,club,harlem,improvise,trombone,big band,rhythm
+Blues music|guitar,harmonica,sorrow,memphis,delta,slide,twelve bar,juke joint,soulful,lonesome,electric,porch,train
+Country music|fiddle,banjo,nashville,twang,cowboy hat,steel guitar,boots,pickup,opry,heartbreak,truck,ballad,yodel
+Bluegrass music|mandolin,fiddle,banjo,kentucky,porch,harmony,picking,pickers,festival,mountain,dobro,upright bass,fast
+Rock and roll music|guitar,drums,elvis,jukebox,sock hop,electric,amplifier,twist,concert,chuck berry,dancing,leather,records
+Folk music|ballad,guitar,banjo,dulcimer,story,campfire,protest,autoharp,traveling,chorus,old songs,sing along,woody
+Classical music|symphony,violin,mozart,bach,conductor,concerto,cello,sonata,quartet,beethoven,flute,baton,orchestra
+Disco music|glitter,dance floor,platform,mirror ball,strobe,boogie,hustle,seventies,records,fever,polyester,spinning,lights
+Polka music|accordion,clarinet,dancing,tuba,beer hall,polish,hopping,wedding,skirts,lively,spinning,oompah,milwaukee
+Mariachi music|trumpet,guitar,violin,sombrero,serenade,mexico,fiesta,silver,wedding,plaza,singing,guitarron,charro
+Bagpipe music|kilt,scotland,drone,tartan,parade,bellows,highland,piper,marching,reeds,melody,chanter,drums
+Lullaby music|cradle,hush,moonlight,rocking,sleepy,baby,twinkle,softly,mother,humming,blanket,mockingbird,dreams
+The month of January|resolution,snowflakes,calendar,mittens,new year,frozen,garnet,soup,icicles,blizzard,sledding,fresh start,indoors
+The month of February|valentine,groundhog,hearts,leap year,chocolate,presidents,amethyst,cupid,shortest,roses,candy,cold snap,cards
+The month of March|shamrock,windy,kites,leprechaun,spring,daffodil,basketball,lion,lamb,robins,muddy,green,puddles
+The month of April|showers,umbrella,easter,tulips,fool,taxes,diamond,bunny,puddles,rainbow,baseball,raincoat,sprouts
+The month of May|flowers,mother,memorial,emerald,maypole,graduate,picnic,strawberry,lilacs,bees,garden,warmer,baskets
+The month of June|weddings,father,roses,vacation,pearl,summer,fireflies,swimming,longest day,barefoot,lemonade,cookout,bride
+The month of July|fireworks,parade,sparklers,ruby,heat wave,picnic,freedom,corn dogs,lake,flag,ice cream,sunburn,cannonball
+The month of August|county fair,peaches,sunflower,heat,school bus,crickets,tomatoes,vacation,shopping,sandals,backpack,sprinkler,lazy days
+The month of September|apples,school,labor day,football,sapphire,harvest,teacher,acorns,sweater,leaves,cider,pencils,equinox
+The month of October|pumpkin,costume,hayride,witches,scarecrow,opal,candy corn,leaves,bonfire,maze,bats,caramel,orange
+Monday troubles|alarm,coffee,sleepy,traffic,late,laundry,office,groaning,homework,meeting,grumpy,dishes,weekend over
+Friday fun|paycheck,pizza,movie,dancing,weekend,bowling,popcorn,friends,football,relax,date night,stay late,laughing
+Saturday chores|vacuum,cartoons,laundry,mowing,pancakes,car wash,dusting,groceries,raking,garage,windows,errands,gardening
+Sunday at Grandma's|church,pot roast,hymns,rolls,porch swing,stories,cousins,apron,pie,quilts,hugs,photographs,napping
+The French and Indian War|ohio,fort,british,rangers,canoe,musket,quebec,treaty,frontier,redcoats,mohawk,settlers,cannon
+The Louisiana Purchase|napoleon,jefferson,france,river,acres,bargain,territory,explore,million,new orleans,treaty,prairie,map
+The Transcontinental Railroad|golden spike,utah,tracks,tunnel,workers,locomotive,sledge,iron,nebraska,sierra,whistle,crossties,telegraph
+Votes for women|suffrage,banner,march,ballot,susan,equality,speech,sash,amendment,stanton,parade,seneca,victory
+The Dust Bowl|oklahoma,drought,black storm,farmers,dusty,topsoil,migrants,california,jalopy,wheat,plains,masks,poverty
+The attack on Pearl Harbor|hawaii,battleship,sunday,arizona,december,sailors,radar,airplanes,memorial,navy,torpedo,infamy,harbor
+The Berlin Wall|germany,concrete,checkpoint,guards,divided,freedom,hammers,barbed,border,families,crossing,reunited,graffiti
+The sinking of the Titanic|iceberg,lifeboat,captain,orchestra,atlantic,violin,steerage,maiden,whistles,frozen,rescue,april,wireless
+The moon landing|apollo,armstrong,eagle,footprint,crater,flag,astronaut,rocket,collins,houston,giant leap,lunar,countdown
+The Trail of Tears|cherokee,march,oklahoma,sorrow,winter,homeland,removal,nation,georgia,blankets,courage,sequoyah,wagons
+The eruption of Vesuvius|pompeii,ashes,volcano,italy,roman,smoke,buried,lava,villa,pumice,ruins,mountain,mosaic
+Life on a wagon train|oxen,canvas,prairie,campfire,river,wheel,pioneer,biscuits,dusty,trail,water barrel,scout,banjo
+Life in a lighthouse|lantern,keeper,spiral,foghorn,cliffs,ships,stairs,beacon,storm,gulls,lens,lonely,rocky
+Life in a log cabin|hearth,logs,ax handle,candles,loft,quilts,rocker,chinking,kettle,woods,rifle,dirt floor,smoke
+Life in a tepee|buffalo,poles,hides,smoke hole,plains,campfire,painted,beadwork,ponies,village,robes,stories,moccasin
+Life in an igloo|ice blocks,snow,arctic,tunnel,fur parka,seal oil,dome,sled dogs,polar bear,warmth,mukluks,frozen,fishing
+Life in a small apartment|elevator,neighbors,landlord,balcony,rent,stairs,mailbox,thin walls,laundry,lease,keys,hallway,radiator
+Life on a houseboat|dock,river,anchor,deck chair,paddle,galley,gangplank,ducks,rocking,lantern,sunset,porthole,mooring
+Life on a dairy farm|milking,heifer,silo,barn,butterfat,pasture,calves,creamery,tractor,buckets,sunrise,bales,holstein
+Life in a mining camp|pickaxe,lantern,tunnel,canary,coal dust,helmet,cart,shaft,lunch pail,whistle,company,mule,timber
+Life in a tree house|ladder,branches,password,club,rope,planks,secret,leaves,flashlight,comics,lookout,squirrel,bucket
+A tornado warning|siren,cellar,funnel,radio,flashlight,blankets,hail,shelter,green sky,twister,batteries,basement,helmet
+A hurricane watch|plywood,candles,water jugs,evacuate,storm surge,winds,radar,palm trees,sandbags,batteries,category,flooding,landfall
+A power failure|candles,flashlight,darkness,batteries,matches,quiet,generator,blanket,board game,freezer,lantern,radio,neighbors
+A flat tire|jack,spare,lug wrench,nail,roadside,hubcap,pump,tow truck,flares,patch,rubber,stranded,muddy
+A leaky roof|bucket,shingles,drip,ladder,hammer,tar paper,ceiling,puddle,rainstorm,stain,nails,repair,gutters
+A lost dog|collar,poster,reward,whistle,leash,neighbors,searching,barking,biscuits,shelter,found,paw prints,worried
+A lost key|pocket,doormat,locksmith,purse,locked out,window,searching,couch,cushions,spare,keychain,retrace,jingle
+A broken window|baseball,glass,sweep,apology,neighbor,allowance,hammer,putty,slugger,curtain,crash,repair,shards
+A broken heart|tears,tissues,ice cream,letters,lonely,friend,songs,healing,goodbye,photograph,prayer,time heals,sigh
+A bad cold|tissues,sneeze,cough drop,fever,soup,stuffy,blanket,vapor rub,thermometer,sniffles,lemon tea,headache,humidifier
+A broken arm|cast,sling,x ray,signatures,hospital,plaster,doctor,itchy,tumble,healing,nurse,ladder,bones
+A visit to the hospital|nurse,doctor,gown,bed rail,balloons,flowers,visitor,chart,elevator,wristband,surgery,jello,waiting room
+A visit to the eye clinic|glasses,chart,drops,lenses,optician,frames,blurry,light,chin rest,letters,retina,doctor,vision test
+A visit to the thrift shop|bargain,hangers,sweater,teacups,books,records,lampshade,donate,vintage,puzzles,shoes,jewelry,dressing
+A visit to the barber shop|clippers,pole,razor,mirror,chair,talcum,magazine,haircut,shaving,stories,checkers,sideburns,tonic
+A visit to the beauty shop|curlers,hair dryer,shampoo,perm,gossip,manicure,hairspray,mirror,magazine,trim,highlights,polish,cape
+A visit to the toy store|dolls,trains,puzzles,teddy bear,kites,blocks,marbles,robots,yo yo,games,crayons,balloons,wagon
+A visit to the shoe store|laces,boots,sandals,slippers,size,loafers,heels,polish,box,sneakers,foot ruler,clerk,walking
+A visit to the music store|guitar,drums,records,sheet music,piano,reeds,strings,trumpet,banjo,headphones,picks,lessons,keyboard
+A visit to the planetarium|dome,stars,comet,projector,planets,galaxy,meteor,telescope,night sky,rocket,saturn,eclipse,zodiac
+A visit to the wax museum|statue,famous,candles,lifelike,president,movie star,costume,spooky,tickets,sculptor,mold,posing,gallery
+A visit to the water park|slides,wave pool,lazy river,tubes,towels,sunscreen,lifeguard,splash,sandals,locker,snack bar,goggles,fountain
+A visit to the butterfly garden|monarch,nectar,wings,milkweed,cocoon,chrysalis,flowers,net,bright,caterpillar,bench,path,swallowtail
+A visit to the cave|bats,darkness,echo,lantern,crystals,dripping,stalactite,tunnel,chilly,helmet,guide,cavern,explore
+A visit to the waterfall|mist,cliff,rainbow,rocks,roaring,river,trail,camera,splash,ferns,overlook,slippery,raincoat
+A visit to the state capitol|dome,governor,senator,marble,flag,statue,laws,tour guide,steps,portrait,chamber,lobby,rotunda
+A visit to the courthouse|judge,clerk,license,records,jury,marriage,gavel,deed,lawyer,benches,clock tower,sheriff,title
+A visit to the cemetery|flowers,headstone,angel,family,memories,veterans,flags,quiet,wreath,granite,chapel,prayer,names
+A visit to the observatory|telescope,dome,stars,mountain,galaxy,comet,astronomer,lens,midnight,planets,charts,nebula,eyepiece
+Words about a volcano|lava,magma,eruption,crater,ash cloud,smoke,mountain,molten,dormant,island,pumice,rumble,steam
+Words about an earthquake|tremor,fault,shaking,richter,aftershock,rubble,plates,crack,damage,rescue,tsunami,shelter,rattle
+Words about the rain forest|toucan,vines,canopy,jaguar,orchids,humid,monkeys,river,tree frog,parrots,ferns,amazon,sloth
+Words about the prairie|bison,grasses,wildflower,wind,gopher,meadowlark,plains,coyote,sod house,antelope,windmill,wheat,horizon
+Words about the swamp|alligator,cypress,mud,mosquito,heron,moss,bullfrog,airboat,snakes,crawfish,murky,lily pads,turtles
+Words about the tundra|frozen,caribou,moss,arctic fox,permafrost,lichen,snowy owl,musk ox,wind,treeless,wolves,ptarmigan,lemming
+Words about a pond|frog,lily pad,dragonfly,ducks,cattails,tadpole,minnows,turtle,algae,heron,mud,ripples,goose
+Words about a river|current,rapids,banks,bridge,canoe,delta,catfish,ferry,stones,bend,rafting,otter,stream
+Words about a glacier|ice,crevasse,alaska,moraine,blue,melting,mountain,valley,frozen,fjord,slowly,iceberg,climbers
+Words about an island|palm tree,lagoon,coconut,beach,castaway,hammock,volcano,ferry,sandy,shells,tropical,lighthouse,hula
+Words about a mountain|summit,peak,climber,trail,snowcap,valley,goats,avalanche,cabin,altitude,cliffs,pine trees,eagle
+Words about a canyon|cliffs,river,mules,colorado,echo,layers,rim,trail,sandstone,eagles,erosion,steep,sunset
+Words about the sun|sunrise,eclipse,solar,rays,heat,shadow,sundial,daylight,hottest,sunburn,star,flares,energy
+Words about the moon|crater,full,crescent,tides,eclipse,lunar,astronaut,harvest,werewolf,glowing,silver,phases,orbit
+Words about clouds|cumulus,cirrus,stratus,fluffy,rain,thunder,shapes,shade,drifting,fog bank,silver,overcast,vapor
+Words about lightning|flash,thunder,bolt,storm,electric,kite,zigzag,strike,sky,danger,rod,rumble,franklin
+Words about a magnet|iron,north,south,poles,attract,repel,compass,horseshoe,metal,field,nails,fridge door,steel
+Words about electricity|battery,circuit,switch,spark,wires,current,volts,outlet,edison,lightning,static,power plant,lamp
+Words about the human heart|pulse,valve,beating,blood,artery,pump,chambers,doctor,chest,rhythm,exercise,muscle,veins
+Words about the brain|memory,thinking,neurons,dreams,skull,nerves,learning,balance,speech,senses,emotions,cortex,signals
+Words about the nose|nostril,sneeze,smell,tissue,sniff,perfume,glasses,bridge,freckles,skunk,stuffy,rudolph,pollen
+Words about teeth|molar,enamel,cavity,braces,floss,chewing,smile,incisor,wisdom,toothbrush,dentist,gums,denture
+Words about fossils|dinosaur,bones,amber,footprint,digging,ancient,museum,fern,trilobite,skeleton,layers,brush,extinct
+Words about a microscope|lens,slide,cells,germs,focus,tiny,bacteria,science,magnify,eyepiece,specimen,light,amoeba
+Words about measuring|ruler,inches,gallon,teaspoon,pound,scale,yardstick,quart,ounces,thermometer,meter,height,width
+Words about a calendar|months,weekday,holiday,birthday,leap year,dates,seasons,appointment,january,reminder,pages,weekend,tomorrow
+Words about a clock|hands,alarm,chimes,pendulum,minutes,cuckoo,midnight,winding,ticking,seconds,numbers,battery,wrist
+Words about a mirror|reflection,glass,image,silver,frame,makeup,vanity,wall,crack,bathroom,superstition,looking,polish
+Words about an umbrella|rain,handle,spokes,puddle,stormy,wind,folding,parasol,nylon,drip,inside out,stand,dry
+Words about a quilt|patches,squares,thread,batting,warmth,pattern,needle,bed,grandma,stitches,scraps,calico,heirloom
+Words about a suitcase|packing,handle,wheels,airport,zipper,clothes,vacation,tag,luggage,lock,travel,folded,overstuffed
+Words about a ladder|rungs,climb,painter,roof,fireman,superstition,steps,lean,wooden,height,balance,light bulb,extension
+Words about a typewriter|ribbon,keys,carriage,bell,letters,paper,margin,secretary,novel,office,clatter,return,ink
+Words about a refrigerator|milk,magnet,leftovers,cold,freezer,butter,light,humming,eggs,shelves,ice cubes,drawer,notes
+Words about a stove|burner,kettle,oven,knobs,skillet,simmer,flame,supper,griddle,timer,hot,pilot light,broiler
+Words about a washing machine|soap,spin,laundry,rinse,socks,bleach,towels,lint,buttons,stains,hamper,softener,overflow
+Words about a vacuum cleaner|carpet,dust,bag,hose,noisy,crumbs,attachment,cord,upright,stairs,suction,pet hair,rug
+Words about a bathtub|bubbles,soap,towel,rubber duck,faucet,drain,washcloth,shampoo,soak,steam,plug,bath mat,ring
+Words about a fireplace|logs,mantle,flames,ashes,chimney,poker,stockings,hearth,embers,warmth,bellows,bricks,cozy
+Words about a front porch|swing,rocker,lemonade,steps,railing,neighbors,mailbox,fireflies,doormat,wicker,screen door,evening,waving
+Words about a closet|hangers,shoes,coats,shelf,dresses,mothball,boxes,belts,skeleton,hatbox,sweaters,cluttered,light cord
+Words about a garage|toolbox,bicycle,car,oil stain,workbench,rake,shelves,door opener,paint cans,mower,ladder,clutter,sale
+Words about a basement|stairs,furnace,cobwebs,storage,damp,sump pump,laundry,boxes,dark,playroom,shelves,canned,concrete
+A weekend in Chicago|deep dish,lakefront,windy,cubs,blues,elevated,skyline,hot dog,navy pier,river,museum,theater,bears
+A weekend in Nashville|opry,honky tonk,guitar,hot chicken,country,songwriter,boots,banjo,studio,parthenon,fiddle,records,river
+A weekend in Memphis|graceland,barbecue,beale,blues,elvis,ribs,riverboat,trolley,ducks,pyramid,soul,guitar,cotton
+A weekend in San Francisco|cable car,fog,golden gate,alcatraz,sourdough,hills,bay,sea lions,chinatown,crab,trolley,harbor,painted
+A weekend in Los Angeles|hollywood,freeway,palm tree,movie,beach,surfing,studio,dodgers,smog,venice,celebrity,sunshine,stars
+A weekend in Las Vegas|casino,neon,fountain,poker,desert,magician,showgirl,buffet,wedding,slots,dice,jackpot,roulette
+A weekend in Seattle|coffee,space needle,ferry,rain,salmon,market,monorail,sound,seafood,hiking,umbrella,clouds,grunge
+A weekend in Boston|harbor,chowder,red sox,tea party,swan boat,freedom,trolley,lobster,marathon,revere,baked beans,harvard,brick
+A weekend in Philadelphia|liberty,cheesesteak,bell,franklin,rocky,eagles,mint,pretzel,declaration,museum,mural,water ice,hoagies
+A weekend in Miami|beach,cuban,palm tree,art deco,flamingo,dolphins,salsa,cruise,neon,mango,yacht,sunshine,lifeguard
+A weekend in Orlando|theme park,castle,roller,fireworks,orange,souvenir,sunscreen,parade,monorail,hotel,alligator,tickets,lines
+A weekend in Atlanta|peach,aquarium,airport,braves,king,traffic,cola,stadium,southern,waffles,dogwood,olympics,falcons
+A weekend in Savannah|moss,squares,riverfront,ghosts,pralines,carriage,cobblestone,azalea,cotton,harbor,shrimp,mansion,pirates
+A weekend in Charleston|battery,harbor,sweetgrass,shrimp,grits,carriage,rainbow row,piazza,fort sumter,plantation,steeple,oysters,palmetto
+A weekend in San Antonio|alamo,river walk,mariachi,mission,tacos,fiesta,barge,market,spurs,pecan,missions,margarita,crockett
+A weekend in Dallas|cowboys,barbecue,skyline,rodeo,stadium,cattle,boots,museum,oil,state fair,mustangs,longhorn,reunion
+A weekend in Denver|mountains,mile high,broncos,skiing,brewery,altitude,mint,rockies,bison,hiking,snow,gold dome,trail
+A weekend in Santa Fe|adobe,turquoise,chili,plaza,pueblo,artist,pottery,sunset,mission,silver,galleries,desert,blanket
+A weekend in Honolulu|waikiki,hula,ukulele,surfing,luau,pineapple,diamond head,orchid,beach,lei,palace,outrigger,sunset
+A weekend in Anchorage|moose,glacier,sled dog,salmon,northern,bears,seaplane,mountains,parka,halibut,eagles,railroad,tundra
+A weekend in Detroit|motown,cars,assembly,tigers,river,factory,red wings,ford,coney dog,records,lions,skyline,engine
+A weekend in Cincinnati|chili,reds,river,riverboat,bridge,bengals,pretzel,zoo,spaghetti,union,german,ballpark,seven hills
+A weekend in Saint Louis|arch,cardinals,ravioli,blues,river,toasted,zoo,steamboat,botanic,museum,barbecue,gateway,custard
+A weekend in Kansas City|barbecue,fountains,jazz,royals,chiefs,ribs,streetcar,brisket,museum,union,smoke,burnt ends,baseball
+A weekend in Branson|music show,lake,comedy,banjo,ozarks,fiddle,theater,railway,cavern,dinner,fudge,gospel,trout
+A weekend in Gatlinburg|smoky,pancakes,bears,sky lift,cabin,taffy,aquarium,hiking,moonshine,mountains,trolley,chapel,waterfall
+A weekend in Salem|witches,harbor,museum,trial,lantern,cemetery,ghost,october,puritan,gables,costume,ships,hawthorne
+A weekend in Toronto|hockey,tower,streetcar,maple,blue jays,ontario,skating,aquarium,castle,subway,market,islands,poutine
+A weekend in Quebec|french,castle,snow,maple,poutine,carriage,walls,cathedral,cobble,river,carnival,cafe,sledding
+A weekend in London|big ben,thames,palace,double deck,tower,bridge,queen,taxi,museum,fish fry,underground,guards,tea shop
+A weekend in Rome|colosseum,fountain,gelato,vatican,pasta,forum,chapel,ruins,scooter,piazza,pantheon,emperor,espresso
+A weekend in Venice|gondola,canal,masks,bridge,glass,pigeons,carnival,island,palace,water taxi,lagoon,square,lace
+A weekend in Athens|acropolis,olives,temple,parthenon,athena,marble,marathon,feta,philosopher,columns,owl,theater,ruins
+A weekend in Dublin|harp,pub,fiddle,river,guinness,castle,celtic,stew,georgian,dancing,cathedral,poets,rain
+A weekend in Edinburgh|castle,bagpipe,tartan,haggis,royal mile,festival,kilt,whisky,cobbles,scones,palace,terrier,volcano
+A weekend in Amsterdam|canals,bicycle,tulips,van gogh,cheese,windmill,clogs,anne frank,houseboat,bridges,pancake,diamonds,tram
+A weekend in Vienna|waltz,mozart,coffee,opera,palace,pastry,danube,strudel,horses,violin,schnitzel,sausage,chocolate
+A weekend in Jerusalem|temple,western wall,olives,market,church,dome,pilgrim,garden,stone,gates,synagogue,david,calvary
+A weekend in Cairo|pyramids,sphinx,camel,nile,market,mummies,pharaoh,mosque,desert,falafel,museum,papyrus,spices
+A weekend in Tokyo|sushi,subway,temple,neon,kimono,robots,sumo,ramen,cherry,tower,bullet train,garden,arcade
+A weekend in Sydney|opera house,harbor,kangaroo,surfing,koala,ferry,bridge,beach,barbecue,cricket,aquarium,cockatoo,sunshine
+A weekend in Rio|carnival,samba,beach,sugarloaf,parade,soccer,feathers,statue,coconut,drums,cable car,costume,mango
+Visiting Yellowstone|geyser,bison,old faithful,hot spring,wolves,grizzly,canyon,ranger,elk,steam,waterfall,wyoming,trout
+Visiting Niagara Falls|mist,raincoat,barrel,canada,rainbow,roaring,honeymoon,boat ride,border,horseshoe,thunder,bridge,overlook
+Visiting Mount Rushmore|presidents,granite,lincoln,carving,dakota,jefferson,faces,monument,dynamite,black hills,roosevelt,flags,sculptor
+Visiting Yosemite|half dome,waterfall,granite,sequoia,bears,climbing,meadow,valley,camping,ranger,deer,cliffs,muir
+Visiting the Everglades|airboat,alligator,sawgrass,manatee,heron,panther,mangrove,mosquito,florida,egret,swamp,turtles,python
+Visiting the Statue of Liberty|torch,crown,ferry,copper,harbor,france,tablet,freedom,pedestal,welcome,island,stairs,immigrants
+Visiting Gettysburg|battle,lincoln,address,cannon,union,cemetery,soldiers,monument,general,confederate,pickett,field,july
+Visiting Colonial Williamsburg|blacksmith,musket,wig maker,candles,governor,carriage,tavern,tricorn,fife,palace,garden,weaver,bonnets
+Visiting Kennedy Space Center|rocket,shuttle,launch,astronaut,countdown,florida,apollo,moon rock,satellite,capsule,engine,museum,mission
+Visiting the Smithsonian|dinosaur,diamond,museum,airplane,ruby shoes,rocket,elephant,flag,exhibit,gallery,history,fossils,portrait
+The story of Johnny Cash|guitar,man in black,prison,arkansas,cotton,june,train,gospel,folsom,country,ring of fire,nashville,deep voice
+The story of Loretta Lynn|coal miner,kentucky,nashville,opry,butcher,guitar,gown,daughter,country,holler,ranch,songs,tennessee
+The story of Hank Williams|alabama,guitar,lonesome,opry,honky tonk,yodel,cowboy,radio,ballad,country,fiddle,jambalaya,songwriter
+The story of Willie Nelson|braids,bandana,guitar,texas,outlaw,trigger,farm aid,bus,country,harmonica,crazy,road,songwriter
+The story of Aretha Franklin|respect,soul,gospel,detroit,piano,queen,choir,church,preacher,voice,records,hat,memphis
+The story of Ella Fitzgerald|scat,jazz,harlem,apollo,singer,swing,records,voice,basket,orchestra,ballad,virginia,first lady
+The story of Louis Braille|dots,france,awl,school,paris,fingertips,organ,alphabet,leather,reading,six,teacher,blindness
+The story of Andrea Bocelli|tenor,italy,opera,piano,blindness,horses,tuscany,prayer,concert,duet,lawyer,goodbye,voice
+The story of Fanny Crosby|hymns,blessed,poems,blindness,rescue,assurance,teacher,harp,gospel,new york,mission,faith,verses
+The story of Wilma Rudolph|sprinter,olympics,tennessee,polio,leg brace,gold medal,relay,rome,track,family,fastest,courage,coach
+The story of Duke Ellington|jazz,piano,harlem,cotton club,orchestra,composer,trumpet,swing,train,washington,elegant,band leader,tuxedo
+The story of Johann Sebastian Bach|organ,fugue,germany,choir,cantata,harpsichord,church,composer,leipzig,violin,children,baroque,wig
+The story of Vincent van Gogh|sunflowers,starry,yellow,ear,brother,holland,bedroom,irises,brushes,letters,wheat,france,portrait
+The story of Leonardo da Vinci|mona lisa,notebook,inventor,italy,florence,sketch,anatomy,backwards,flying,supper,genius,painter,smile
+The story of Norman Rockwell|magazine,cover,painter,thanksgiving,scouts,soda shop,new england,humor,family,barber,easel,brushes,america
+The story of Grandma Moses|painter,farm,winter,barns,snow,country,new york,embroidery,hundred,sleigh,sugaring,brushes,late start
+The story of Thomas Edison|light bulb,phonograph,inventor,menlo park,electric,patent,telegraph,filament,movies,ohio,battery,workshop,curious
+The story of Alexander Graham Bell|telephone,watson,scotland,deaf,wires,inventor,boston,speech,ring,patent,canada,teacher,keller
+The story of Madam C. J. Walker|hair care,business,millionaire,louisiana,salon,shampoo,wealthy,charity,laundry,mansion,agents,beauty,pomade
+The story of Milton Hershey|chocolate,candy bar,caramel,milk,orphans,factory,school,kisses,cocoa,street lamps,town,wrapper,lancaster
+The story of Colonel Sanders|chicken,kentucky,white suit,herbs,spices,recipe,bow tie,bucket,goatee,cafe,corbin,franchise,fryer
+The story of Jesse James|outlaw,train,robbery,missouri,brother,gang,bank,reward,holdup,posse,alias,frank,horseback
+The story of Robert E. Lee|general,virginia,traveller,gray,surrender,college,arlington,soldier,war,horse,richmond,engineer,uniform
+The story of Ulysses S. Grant|general,president,ohio,union,cigars,victory,horses,memoirs,west point,surrender,tomb,fifty,soldier
+The story of John F. Kennedy|president,boston,rocking,navy,torpedo,moon,dallas,jackie,senator,peace corps,sailing,youngest,irish
+The story of Franklin Roosevelt|president,new deal,polio,wheelchair,fireside,radio,eleanor,scottie dog,warm springs,war,hyde park,dime,stamps
+The story of Dwight Eisenhower|general,president,kansas,highways,golf,normandy,mamie,west point,allies,army,abilene,campaign,fifties
+The story of Susan B. Anthony|vote,suffrage,rochester,equality,quaker,dollar coin,speeches,arrested,teacher,petition,stanton,ballot,courage
+The story of Julius Caesar|rome,brutus,ides,senate,general,toga,empire,gaul,laurel,rubicon,calendar,conquer,roman
+The story of Queen Victoria|england,albert,palace,empire,mourning,crown,children,balmoral,railway,widow,jubilee,black dress,throne
+The story of William Wallace|scotland,sword,stirling,freedom,kilt,bridge,highland,battle,guardian,england,tartan,knight,hero
+The story of Robert Burns|poet,scotland,haggis,auld,farmer,ayrshire,red rose,mouse,ballads,tartan,supper,quill,highland
+The story of Robert Frost|poet,snowy,woods,road,farm,new england,birches,mending,wall,apple,verses,teacher,pulitzer
+The story of Emily Dickinson|poems,white dress,hope,amherst,garden,letters,feathers,quiet,bedroom,verses,baking,sister,dashes
+The story of Louisa May Alcott|little women,concord,sisters,nurse,novel,jo march,writer,boston,quill,family,attic,plays,diary
+The story of Hans Christian Andersen|mermaid,denmark,duckling,fairy tale,emperor,match girl,storybook,shoemaker,swan,tin soldier,paper cuts,thumbelina,author
+The story of the Brothers Grimm|fairy tale,germany,rapunzel,gretel,jacob,wilhelm,forest,wolf,dictionary,cinderella,storybook,castle,witch
+The story of Mary McLeod Bethune|teacher,florida,school,daytona,piano,pennies,sweet potato,college,advisor,cotton,faith,roosevelt,students
+The story of Bessie Coleman|pilot,france,stunt,texas,chicago,license,airplane,air show,cotton,courage,goggles,loops,manicurist
+The story of Harry Houdini|magician,handcuffs,escape,hungary,chains,water tank,locks,trunk,straitjacket,spirits,vanish,elephant,audience
+The story of John Newton|amazing,grace,hymn,sailor,storm,slave ship,preacher,england,olney,wretch,forgiven,blind,captain
+The story of Saint Valentine|hearts,rome,roses,letters,love,prison,wedding,february,priest,emperor,jailer,martyr,secret
+The life of a caterpillar|leaves,cocoon,munching,butterfly,fuzzy,egg,stripes,crawling,chrysalis,branch,milkweed,wings,legs
+The life of a whale|blubber,spout,ocean,song,humpback,krill,calf,migrate,fluke,baleen,orca,diving,enormous
+The life of a manatee|florida,sea cow,gentle,grazing,warm spring,paddle,slow,river,calf,whiskers,boats,seagrass,round
+The life of a lobster|claws,maine,butter,trap,ocean,shell,antenna,molting,buoy,rocky,tail,red,bottom
+The life of an ostrich|feathers,running,egg,africa,long legs,tallest,neck,sand,fastest,savanna,eyelashes,flightless,kicking
+The life of a sloth|hanging,slowly,algae,rain forest,sleepy,claws,three toes,leaves,branches,costa rica,upside,smile,canopy
+Everything mushroom|pizza,toadstool,button,forest,gravy,spores,fairy ring,stuffed,soup,caps,omelet,truffle,portabella
+Everything cabbage|slaw,leaves,corned beef,rolls,head,sauerkraut,garden,purple,rabbit,kimchi,patch doll,soup,shredded
+Everything broccoli|cheese,florets,stalk,green,steamed,tiny trees,casserole,garden,dip,vitamin,stir fry,roasted,salad
+Everything cucumber|pickles,slices,salad,vine,sandwich,garden,cool,spa eyes,green,dressing,dill,seeds,crunchy
+Everything pepper|shaker,jalapeno,stuffed,grinder,bell,sneeze,hot sauce,cayenne,red,salsa,chili,black,steak
+Everything cinnamon|rolls,toast,sticks,cider,apple pie,bark,candy,bun,sugar,spice,holiday,cereal,churro
+Everything ginger|snaps,bread man,tea,root,spice,cookies,ale,red hair,cinnamon,house,sushi,molasses,candied
+Everything coconut|palm tree,milk,cream pie,husk,tropical,oil,macaroon,island,monkey,shredded,shell,hairy,pina colada
+Everything pineapple|hawaii,upside down,crown,juice,rings,tropical,pizza,prickly,ham glaze,welcome,smoothie,golden,fruit salad
+Everything watermelon|seeds,slice,picnic,rind,summer,juicy,stripes,spitting,vine,thump,sweet,july,cooler
+Everything cherry|pits,cobbler,sundae top,blossom,orchard,stem,cordial,washington,cola,jam,bowl,tart,pie
+Everything blueberry|muffin,pancakes,maine,bush,jam,cobbler,bucket,smoothie,bears,syrup,picking,bagel,stain
+Everything cranberry|sauce,bog,turkey,juice,muffin,harvest,relish,wreath,tart,november,orange,string,scone
+Everything pecan|pie,praline,georgia,shell,tree,nutcracker,brittle,squirrel,roasted,texas,sticky bun,halves,toffee
+Everything steak|grill,ribeye,sirloin,medium rare,baked,knife,sizzle,marinade,mushrooms,tender,potato,charcoal,sauce
+Everything meatloaf|ketchup,onion,oven,slices,mashed,leftover,sandwich,crumbs,glaze,supper,ground beef,pan,gravy
+Everything fish and seafood|shrimp,lobster,tartar,lemon,crab legs,scallops,oyster,fillet,hush puppy,clams,tuna,chowder,catfish
+Everything barbecue|ribs,brisket,sauce,smoker,slaw,pulled pork,charcoal,hickory,tongs,picnic,baked beans,napkins,rub
+Everything gravy|biscuit,giblet,ladle,flour,sausage,boat,potato,drippings,whisk,lumpy,turkey,skillet,brown
+Everything noodles|ramen,lasagna,chopsticks,broth,macaroni,egg,slurp,casserole,boiling,linguine,chicken,stroganoff,pad thai
+Everything oatmeal|raisin,cookies,brown sugar,bowl,breakfast,warm,honey,steel cut,banana,cinnamon,porridge,bath,lumpy
+Everything jelly and jam|grape,toast,mason jar,strawberry,biscuit,pectin,peanut,spoon,canning,preserves,apricot,sticky,lids
+Everything syrup|maple,pancakes,waffles,vermont,sticky,sugar,bucket,sap,pouring,bottle,tree tap,french toast,snow candy
+Words that begin with AL and AM|almond,alligator,amazing,alphabet,ambulance,alarm,america,almost,amber,album,amusing,aloe,ambush
+Words that begin with AN and AP|animal,apricot,anchor,apple,antique,apron,angel,appetite,answer,applause,ankle,april,anthem
+Words that begin with BA|balloon,bakery,banana,basket,bathrobe,banjo,bamboo,barnyard,ballerina,badge,bagel,baggage,bacon
+Words that begin with BE|beautiful,beetle,bedroom,beaver,because,begin,believe,benefit,belt,berry,behave,bench,beyond
+Words that begin with BU|butterfly,bucket,buffalo,button,bubble,bumblebee,burglar,butter,bungalow,bulldog,burrito,bushel,bureau
+Words that begin with CA|candle,camera,cabbage,calendar,castle,carpet,cattle,cactus,cabin,canoe,caramel,cartoon,careful
+Words that begin with CO|cookie,cottage,cowboy,coffee,comet,cousin,coyote,costume,copper,collar,compass,cottonwood,coconut
+Words that begin with DI|dinner,diamond,dinosaur,dictionary,dishes,diploma,direction,diary,different,dimple,diaper,diner,dizzy
+Words that begin with EL and EN|elephant,elbow,engine,elevator,enjoy,electric,enough,elegant,envelope,eleven,enter,elf hat,energy
+Words that begin with FA|family,farmer,fairy,falcon,fancy,father,faucet,favorite,fabric,famous,factory,faithful,fajita
+Words that begin with GA|garden,garlic,galaxy,gallon,garage,gallop,gadget,garbage,gazebo,gather,garland,gamble,gable
+Words that begin with HO|honey,holiday,hospital,hornet,hotel,hockey,hopeful,hobby,horizon,honest,hollow,hotcake,homely
+Words that begin with LA and LE|ladder,lemon,lantern,leopard,lavender,letter,lasagna,leather,laundry,legend,lazy,lettuce,laughter
+Words that begin with MA|magnet,mango,maple,marble,market,mattress,mayor,magazine,mailbox,mansion,marigold,mascara,matches
+Words that begin with MO|monkey,mother,mountain,motor,moment,monster,moccasin,mosquito,molasses,monday,moose,motion,moonbeam
+Words that begin with NE and NI|necklace,nickel,neighbor,nibble,needle,nineteen,nephew,ninja,network,nimble,nectar,nervous,nipped
+Words that begin with PA|pancake,parade,parrot,pajamas,paper,pattern,palace,painter,parsley,passport,pasture,patient,pantry
+Words that begin with PO|potato,pocket,popcorn,police,pony,poem,polite,postcard,poodle,popsicle,porcupine,pottery,powder
+Words that begin with RA|rabbit,radio,raccoon,radish,raisin,ranch,ravioli,racket,random,rattle,raspberry,razor,rascal
+Words that begin with SA|salad,sailor,sandwich,sapphire,sausage,satin,saddle,safety,salsa,sample,saxophone,savings,sauce
+Words that begin with SU|summer,sugar,sunday,supper,suitcase,sunflower,sudden,subway,surprise,suspect,success,sushi,surgeon
+Words that begin with TA and TE|table,teacher,tailor,teapot,tambourine,tennis,tadpole,temple,talent,tender,target,terrier,tackle
+Words that begin with TI and TO|tiger,tomato,ticket,toaster,timber,tornado,tissue,tongue,tinsel,toffee,title,tortoise,tickle
+Words that begin with VA and VE|valley,velvet,vanilla,vegetable,valentine,vehicle,vampire,veteran,vacation,verse,varnish,venture,vacuum
+Words that begin with WA and WE|waffle,wedding,wagon,weather,walnut,weekend,waltz,welcome,wallet,western,walrus,wealthy,watermelon
+Skiing down the mountain|slopes,poles,goggles,chair lift,powder,lodge,mittens,slalom,cocoa,boots,helmet,bunny hill,trail
+Snowboarding|half pipe,goggles,board,flips,powder,jump,helmet,mountain,bindings,carving,boots,winter,tricks
+Surfing the big waves|board,wax,ocean,wetsuit,wipeout,paddle,beach,curl,hawaii,balance,sunscreen,tide,hang ten
+Scuba diving|tank,mask,flippers,wetsuit,coral,bubbles,regulator,shipwreck,turtle,depth,buddy,anchor,oxygen
+White water rafting|paddle,rapids,helmet,river,life jacket,boulder,splash,guide,canyon,rubber,current,soaked,teamwork
+Rock climbing|ropes,harness,helmet,chalk,cliff,foothold,belay,summit,boulder,grip,carabiner,ledge,muscles
+Archery practice|bow,arrow,target,quiver,bullseye,aim,string,feathers,robin hood,release,straw bale,arm guard,steady
+Fencing with swords|foil,mask,lunge,parry,saber,jacket,glove,duel,thrust,en garde,footwork,touch,zorro
+Karate class|belt,kick,punch,sensei,bow,board,balance,stance,discipline,uniform,block,black belt,respect
+Playing lacrosse|stick,net,goalie,cradle,helmet,passing,midfield,iroquois,cleats,referee,defense,gloves,scoop
+Playing croquet|mallet,wicket,lawn,stake,striped,lemonade,garden,balls,flamingo,alice,roquet,white pants,turns
+Playing rugby|scrum,tackle,mud,pitch,try line,kick,jersey,england,pass,bruises,oval ball,ruck,wales
+Playing cricket the English way|wicket,batsman,bowler,innings,umpire,white,stumps,tea break,england,india,pitch,over,lawn
+Playing polo on horseback|mallet,pony,helmet,chukker,goal,saddle,boots,prince,field,reins,gallop,team,divots
+Car racing|checkered,pit stop,helmet,engine,daytona,tires,laps,speed,pace car,crew,victory,track,fuel
+Horse racing|jockey,derby,saddle,bridle,roses,gallop,finish line,stable,hats,trainer,track,wager,julep
+Hot air ballooning|basket,burner,float,sunrise,clouds,ropes,landing,colorful,wicker,breeze,altitude,pilot,chase crew
+Jumping with a parachute|airplane,ripcord,freefall,clouds,harness,helmet,landing,goggles,brave,jump,altitude,canopy,instructor
+Collecting stamps|album,tweezers,postage,foreign,rare,hinges,president,envelope,postmark,magnify,inverted,penny black,trade
+Collecting coins|penny,buffalo,nickel,silver,mint,album,rare,quarter,indian head,gold,dollar,magnify,wheat
+Collecting seashells|conch,scallop,beach,sand dollar,bucket,tide,cowrie,whelk,barefoot,ocean,polish,jar,spiral
+Collecting dolls|porcelain,dresses,cabinet,raggedy,bonnet,baby,paper,antique,eyelashes,curls,dollhouse,shoes,stand
+Collecting teapots|china,spout,handle,roses,saucer,lid,cozy,cabinet,antique,porcelain,england,silver,chipped
+Collecting salt and pepper shakers|ceramic,animals,souvenir,shelf,pairs,roosters,cork,vintage,tiny holes,table,chefs,snowmen,collector
+Solving a crossword|clues,pencil,eraser,across,down,squares,letters,newspaper,dictionary,sunday,answers,stumped,vowels
+Solving a maze|path,dead end,corner,entrance,exit,hedge,cheese,mouse,twisting,pencil,wrong way,lost,patience
+Writing a song|lyrics,chorus,melody,verse,guitar,bridge,rhyme,heartbreak,hook,piano,humming,notebook,catchy
+Writing a mystery novel|suspect,butler,clue,chapter,detective,twist,alibi,villain,secret,manor,typewriter,ending,suspense
+Writing in a diary|secrets,lock,feelings,dates,pages,memories,private,pencil,bedtime,dreams,key,crush,today
+Putting up wallpaper|paste,roller,pattern,seams,ladder,bubbles,scissors,flowers,measure,brush,strips,crooked,bedroom
+Putting up a tent|stakes,poles,canvas,ropes,mallet,tarp,zipper,instruction,campsite,flap,windy,level,frustrated
+Packing for a cruise|swimsuit,sunscreen,passport,sandals,sunglasses,formal,camera,luggage,hat,ticket,shorts,tags,medicine
+Packing for the hospital|robe,slippers,pajamas,toothbrush,medicine,glasses,phone,insurance,book,pillow,hairbrush,prayer,charger
+Packing a picnic lunch|sandwich,basket,lemonade,blanket,napkins,fruit,chips,cookies,pickles,ants,thermos,plates,deviled egg
+Waiting for the bus|bench,schedule,corner,rain,late,ticket,strangers,shelter,route,driver,curb,watching,quarters
+Waiting for a phone call|ringing,pacing,doctor,news,nervous,answer,silence,friend,hopeful,receiver,voice,evening,clock
+Waiting at the airport gate|boarding,delay,coffee,luggage,announce,magazine,window,runway,snacks,passport,crowded,napping,ticket
+Waiting for a baby|crib,nursery,shower,names,kicking,doctor,diapers,rocking,booties,cravings,due date,midwife,joyful
+Stuck in traffic|horn,red light,radio,bumper,late,highway,brakes,detour,impatient,lanes,accident,exhaust,crawling
+Stuck in an elevator|buttons,alarm,strangers,floors,repairman,phone,joke,doors,cable,waiting,panic,rescue,between
+Stuck in the mud|boots,tractor,tires,rope,spinning,pushing,rain,tow truck,splatter,planks,sinking,squish,filthy
+Cousins at the reunion|potluck,hugging,photograph,stories,grandma,picnic,games,name tags,uncles,laughter,recipes,matching,babies
+Neighbors over the fence|gossip,tomatoes,borrow,sugar,weather,waving,garden,dogs,lawnmower,friendly,recipes,tools,gate
+Sisters sharing a room|bunk beds,whisper,clothes,secrets,mirror,giggle,diary,arguing,closet,pillow,hairbrush,posters,tape line
+Brothers building a fort|hammer,planks,password,nails,flag,blankets,secret,snacks,flashlight,ladder,pirates,bandages,branches
+Twins playing tricks|switch,identical,confused,teacher,giggle,clothes,names,mirror,pretend,guess,double,freckles,caught
+Fireflies and front yards|jars,lids,dusk,barefoot,glowing,chasing,grass,crickets,laughter,mosquito,bedtime,summer,release
+Old cars with fins|chrome,cadillac,convertible,drive in,tail light,whitewall,chevy,cruising,engine,dashboard,pastel,garage,polish
+Old wagons and buggies|wheels,horses,reins,spokes,amish,harness,bench,canvas,axle,lantern,blacksmith,dusty,whip
+Old sewing machines|treadle,bobbin,singer,needle,thread,cabinet,belt,iron,pedal,drawers,stitch,cloth,antique
+Old radios|static,knobs,antenna,tubes,drama,ball game,speaker,news,mystery,cabinet,tuning,listening,comedy
+Old stoves that burn wood|kindling,damper,kettle,ashes,cast iron,biscuits,chimney,warmth,matches,logs,smoke,winter,pipe
+Old remedies from Grandma|honey,vinegar,ginger,mustard,garlic,tea,lemon,castor oil,salve,poultice,steam,peppermint,onion
+Old tools on the wall|handsaw,hand drill,plane,sickle,chisel,mallet,level,scythe,tongs,wrench,rusty,pulley,file
+Beds of every kind|bunk,cradle,hammock,canopy,feather,crib,trundle,sleigh,futon,cot,water,sofa,brass
+Bells of every kind|church,cowbell,doorbell,sleigh,school,liberty,dinner,wedding,bicycle,chimes,jingle,telephone,hotel desk
+Chairs of every kind|rocker,recliner,high chair,stool,bench,throne,folding,beach,wheelchair,lawn,swivel,wicker,director
+Lights of every kind|lantern,candle,lamp,flashlight,neon,chandelier,spotlight,torch,headlight,night light,strobe,sparkler,lighthouse
+Balls of every kind|baseball,marble,bowling,tennis,beach,golf,soccer,billiard,crystal,snowball,meatball,ping pong,cotton
+Bags of every kind|purse,backpack,suitcase,grocery,sleeping,duffel,paper,tea,garbage,saddle,lunch,beanbag,tote
+Bridges of every kind|covered,drawbridge,suspension,stone,railroad,golden gate,footbridge,wooden,brooklyn,london,toll,river,arches
+The life of an ant|colony,queen,tunnel,picnic,crumbs,worker,antenna,marching,sandy hill,strong,sugar,pantry,line
+The life of a spider|web,silk,eight legs,spinning,fly,barn,wolf,tarantula,egg sac,corner,dew drops,fangs,weaver
+The life of a firefly|glowing,summer,jar,blinking,evening,meadow,beetle,wings,lantern,night,porch,signals,june
+The life of a crab|pincers,sideways,shell,beach,sand,claws,tide,burrow,hermit,molting,blue,scuttle,harbor
+The life of a jellyfish|sting,tentacles,ocean,drifting,umbrella,glowing,beach,floating,bell,brainless,current,plankton,squishy
+The life of a cricket|chirping,wings,night,jumping,hearth,antenna,grass,song,summer,leaping,insect,fiddler,warm evening
+The life of a walrus|tusks,whiskers,arctic,blubber,ice floe,clams,flippers,herd,bellow,seal,beach,mustache,swimmer
+The life of a cheetah|fastest,spots,africa,sprint,cubs,gazelle,tail,savanna,hunting,purring,tear marks,grass,chase
+The life of a tiger|stripes,jungle,india,roar,orange,claws,bengal,cubs,whiskers,swimming,prowl,paws,hunter
+The story of Booker T. Washington|tuskegee,alabama,teacher,bricks,school,virginia,freedom,salt mines,hampton,speaker,president,education,trades
+The story of George Washington Carver|peanut,alabama,soil,farmer,tuskegee,scientist,sweet potato,botany,teacher,missouri,cotton,prayer,flowers
+The story of Sojourner Truth|freedom,speech,isabella,preacher,traveling,equality,michigan,new york,hymns,courage,court,lincoln,bonnet
+The story of Jackie Robinson|baseball,brooklyn,dodgers,courage,second base,bat,forty two,georgia,stealing,rookie,equality,glove,hall of fame
+The story of Jesse Owens|sprinter,olympics,berlin,gold medal,long jump,alabama,track,ohio,relay,fastest,hurdles,cleveland,record
+The story of Babe Ruth|home run,yankees,baseball,slugger,baltimore,bambino,bat,candy bar,pitcher,sultan,red sox,stadium,orphan
+The story of Muhammad Ali|boxing,butterfly,sting,champion,louisville,ring,gloves,greatest,knockout,olympics,torch,rhymes,jab
+The story of Annie Oakley|trick shots,rifle,buffalo bill,wild west,ohio,target,horse,fringe,medals,sitting bull,audience,playing card,show
+The story of Calamity Jane|deadwood,scout,wild bill,buckskin,stagecoach,rifle,dakota,saloon,nurse,smallpox,rider,stories,frontier
+The story of Johnny Appleseed|orchard,seeds,barefoot,cider,tin pot,ohio,frontier,wander,nursery,saplings,kindness,bible,hat
+The story of Daniel Boone|frontier,kentucky,rifle,trail,cumberland,wilderness,explorer,deerskin,fort,hunter,shawnee,log cabin,bear
+The story of Davy Crockett|tennessee,alamo,coonskin,frontier,bear,congress,rifle,texas,hunter,tall tales,scout,crocodile,fiddle
+The story of Princess Diana|wales,wedding,tiara,william,harry,charity,gown,palace,kindness,sapphire,roses,train,england
+The story of Cleopatra|egypt,nile,asp,caesar,antony,barge,palace,queen,pearls,rome,pyramids,perfume,languages
+The story of Joan of Arc|france,armor,banner,voices,orleans,saint,horse,soldier,peasant,courage,king,trial,sword
+Knots of every kind|square,bowline,slip,granny,sailor,necktie,shoelace,hitch,noose,macrame,tangle,bow tie,overhand
+Pillows of every kind|feather,throw,body,travel,velvet,satin,sofa,pincushion,foam,heart,tassels,ruffled,bolster
+Clocks of every kind|cuckoo,grandfather,alarm,talking,wrist,mantel,sundial,hourglass,pocket,stopwatch,digital,tower,kitchen
+Mirrors and windows|stained,glass,reflect,frame,curtain,shutter,skylight,vanity,porthole,pane,blinds,screen,sill
+Ribbons and bows|satin,velvet,hair,present,spool,curling,corsage,maypole,pigtails,wreath,lace,blue prize,bonnet
+Puppets on strings|marionette,stage,curtain,wooden,pinocchio,voices,costume,dancing,nose,felt,strings,laughter
+Pockets full of things|lint,keys,coins,wallet,gum,pebbles,tissue,pocketknife,ticket,marbles,frog,button,candy
+`);

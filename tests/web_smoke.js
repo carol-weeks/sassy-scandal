@@ -27,7 +27,7 @@ app.whenReady().then(async () => {
       const save1 = () => saved()["Rose Lee"].save, endOf = w => [w.r + w.dr * (w.w.length - 1), w.c + w.dc * (w.w.length - 1)], cell = (r, c) => cells[r * G.p.size + c];
       const walk = (r, c) => { while (G.r !== r) key(G.r < r ? "ArrowDown" : "ArrowUp"); while (G.c !== c) key(G.c < c ? "ArrowRight" : "ArrowLeft"); };
       // With the keyboard, every level.
-      for (const l of ["Easy", "Medium", "Challenging"]) {
+      for (const l of ["Easy", "Medium", "Hard", "Challenging"]) {
         go(l); go("Play the next one"); ok(document.activeElement === gridEl, "focus on the letters"); ok(heard.at(-1).includes("Find these"), "intro");
         key("ArrowRight"); ok(heard.at(-1).trim() === G.p.grid[0][1], "a letter is said"); key("1"); ok(heard.at(-1).startsWith("Row 1."), "row"); key("1"); ok(heard.at(-1).includes("backwards"), "row backwards"); key("6"); ok(heard.at(-1).includes("as in"), "where");
         const g = G; while (!g.over) { const w = g.left()[0], e = endOf(w); walk(w.r, w.c); key(" "); walk(...e); key(" "); ok(g.found[w.w], "found " + w.show); if (g.left().length === 3 && l === "Medium") { key("Escape"); ok(save1().now["medium 1"].found.length === 6, "kept"); key("Escape"); go("Keep going"); ok(G.again && G.left().length === 3, "goes on"); break; } }

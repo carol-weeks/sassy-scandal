@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Sassy Scandal for Linux: GTK 3, run with GJS. Copyright (C) 2026 Carol and Josh (jhdrummer3).
-// 2,400 word searches for blind and sighted players. The puzzles, pages, sounds and letters are
+// 3,200 word searches for blind and sighted players. The puzzles, pages, sounds and letters are
 // shared with the phone, Windows and web app (in ../www).
 imports.gi.versions.Gtk = "3.0";
 imports.gi.versions.Gdk = "3.0";
@@ -527,7 +527,7 @@ function selfTest(w) {
       for (const k in NS.PAGES) if (!count[k]) fail("page never opened: " + k);
       w.homePage(); shot("home"); w.open("level", "easy"); shot("level"); w.open("topics"); shot("topics"); w.helpPage(); shot("help");
     } else if (part === "play") {
-      for (const l of ["easy", "medium", "challenging"]) {
+      for (const l of ["easy", "medium", "hard", "challenging"]) {
         w.startGame(l, 7); settle(); const G = w.G;
         for (const k of ["Right", "Down", "Left", "Up", "Up", "End", "Page_Down", "Home", "Page_Up", "e", "E", "1", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "0", "space", "BackSpace"]) if (!w.key(k, k === "E") && k !== "Up") fail("key " + k);
         const ws = G.left(); ws.slice(0, -1).forEach((v, i) => { w.toGrid(); if (i % 2) w.run(G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1), true)); else { G.r = v.r; G.c = v.c; w.key("space"); for (let j = 1; j < v.w.length; j++) { if (v.dr) w.key(v.dr > 0 ? "Down" : "Up"); if (v.dc) w.key(v.dc > 0 ? "Right" : "Left"); } w.key("Return"); } if (!G.found[v.w]) fail("not found " + v.w); });
@@ -537,7 +537,7 @@ function selfTest(w) {
         const last = ws[ws.length - 1]; w.wordButtons.find(b => b._w === last).grab_focus(); for (let i = 0; i < 3; i++) w.run(G.hint(last)); if (!G.over) fail("not over"); settle();
         w.resultPage(G); settle(); if (w.save().done[l][7].s !== 1 && l !== "easy") { if (w.save().done[l][7].s !== 2) fail("stars"); } if (l === "easy") shot("result"); n++;
       }
-      for (const g of NS.WORD_GAMES) for (const l of ["easy", "medium", "challenging"]) {
+      for (const g of NS.WORD_GAMES) for (const l of ["easy", "medium", "hard", "challenging"]) {
         w.startWords(g.id, l); settle(); const W = w.W; let snapped = 0;
         for (let i = 0; !W.over; i++) {
           if (i > 300) fail("game never ends " + g.id); if (w.wBtns.length !== W.buttons.length) fail("buttons " + g.id); if (i === 1 || (g.id === "clique" && i === 2)) { if (l === "medium") shot("g_" + g.id); }

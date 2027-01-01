@@ -3,7 +3,7 @@
 // { title, lines, buttons: [{ label, desc, go: [page, ...], play: [level, number], act }], say, back }
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var WELCOME = "Word searches with attitude, for blind and sighted players. 2,400 word searches: 800 easy, 800 medium and 800 challenging. And nine word and trivia games, with 800 puzzles on every level.";
+var WELCOME = "Word searches with attitude, for blind and sighted players. 3,200 word searches: 800 easy, 800 medium, 800 hard and 800 challenging. And nine word and trivia games, with 800 puzzles on every level.";
 var HELP_KEYS = [
   "Arrow keys: move one letter and hear it.",
   "Space or Enter: press on the first letter of a word, then go to the last letter and press again. Either end can be first.",
@@ -36,9 +36,9 @@ var PAGES = {
     LEVEL_IDS.forEach(function (l) { b.push({ label: LEVELS[l].name, desc: doneCount(save, l) + " of " + PER_LEVEL + " puzzles done", go: ["level", l] }); });
     b.push({ label: "Word and trivia games", desc: "Nine games: matching cards, trivia and more", go: ["games"] });
     b.push({ label: "Puzzle of the day", desc: today ? "Done for today" : LEVELS[day[0]].name + ", " + themeOf(day[0], day[1]).title, play: day });
-    b.push({ label: "Choose by theme", desc: "2,400 themes, from A to Z", go: ["topics"] }, { label: "My scores", go: ["scores"] }, { label: "How to play", go: ["help"] }, { label: "Settings", act: "settings" }, { label: "Sign in and save progress", act: "account" }, { label: user ? "Sign out" : "Back to the start", act: "signin" });
+    b.push({ label: "Choose by theme", desc: "3,200 themes, from A to Z", go: ["topics"] }, { label: "My scores", go: ["scores"] }, { label: "How to play", go: ["help"] }, { label: "Settings", act: "settings" }, { label: "Sign in and save progress", act: "account" }, { label: user ? "Sign out" : "Back to the start", act: "signin" });
     var hi = (greet ? greet + " " : "") + SASS.hello[Math.floor(Math.random() * SASS.hello.length)];
-    return { title: "Sassy Scandal" + (user ? ": " + user : ""), lines: [hi, "You have " + plural(totalStars(save), "star") + "."], buttons: b, say: hi + " You have " + plural(totalStars(save), "star") + ". Choose Easy, Medium or Challenging word searches, or Word and trivia games.", music: "strut" };
+    return { title: "Sassy Scandal" + (user ? ": " + user : ""), lines: [hi, "You have " + plural(totalStars(save), "star") + "."], buttons: b, say: hi + " You have " + plural(totalStars(save), "star") + ". Choose Easy, Medium, Hard or Challenging word searches, or Word and trivia games.", music: "strut" };
   },
   level: function (save, l) {
     var L = LEVELS[l], n = nextPuzzle(save, l), b = [], t = L.how + " Each puzzle has " + L.count + " words in " + L.size + " rows and " + L.size + " columns. You have done " + doneCount(save, l) + " of " + PER_LEVEL + ".";
@@ -56,7 +56,7 @@ var PAGES = {
     return { title: LEVELS[l].name + " puzzles " + a + " to " + end, lines: [], buttons: b, say: LEVELS[l].name + " puzzles " + a + " to " + end + ". Pick one.", back: ["level", l], music: "strut" };
   },
   topics: function (save) {
-    var t = "2,400 themes, a different one for every puzzle. Choose the first letter.";
+    var t = "3,200 themes, a different one for every puzzle. Choose the first letter.";
     return { title: "Themes", lines: [t], buttons: Object.keys(THEME_LETTERS).sort().map(function (c) {
       var l = THEME_LETTERS[c], k = l.filter(function (x) { return save.done[x[0]][x[1]]; }).length;
       return { label: c, desc: plural(l.length, "theme") + (k ? ", " + k + " done" : ""), go: ["topic", c, 0] };

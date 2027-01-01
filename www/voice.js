@@ -14,7 +14,7 @@ function two(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ?
 function year(y) { var n = parseInt(y, 10), a = Math.floor(n / 100), b = n % 100; if (n >= 2000 && n < 2010) return "two thousand" + (b ? " " + two(b) : ""); return two(a) + (b === 0 ? " hundred" : b < 10 ? " oh " + two(b) : " " + two(b)); }
 // Kristin slurs "one hundred sixty-eight"; with "and" it is clear.
 function number(n) { var h = n % 1000, k = Math.floor(n / 1000), o = k ? number(k) + " thousand" : ""; if (!h) return o || "zero"; if (h < 100) return o ? o + " and " + two(h) : two(h); return (o ? o + ", " : "") + two(Math.floor(h / 100)) + " hundred" + (h % 100 ? " and " + two(h % 100) : ""); }
-function people(t) { return t.replace(/\b(10[1-9]\d|1[1-9]\d\d|20\d\d)(s?)\b(?! (?:is|points?)\b)/g, function (_m, y, s) { var w = year(y); return s ? (/y$/.test(w) ? w.slice(0, -1) + "ies" : w + "s") : w; }).replace(/\b2,400\b/g, "twenty-four hundred").replace(/(^|[^\d.,])(\d{1,3},\d{3}|[1-9]\d{2,3})(?![\w%]|[.,]\d)/g, function (_m, a, n) { return a + number(+n.replace(",", "")); }).replace(/--+/g, ", ").replace(/[*_]/g, ""); }
+function people(t) { return t.replace(/\b(10[1-9]\d|1[1-9]\d\d|20\d\d)(s?)\b(?! (?:is|points?)\b)/g, function (_m, y, s) { var w = year(y); return s ? (/y$/.test(w) ? w.slice(0, -1) + "ies" : w + "s") : w; }).replace(/\b2,400\b/g, "twenty-four hundred").replace(/\b3,200\b/g, "thirty-two hundred").replace(/(^|[^\d.,])(\d{1,3},\d{3}|[1-9]\d{2,3})(?![\w%]|[.,]\d)/g, function (_m, a, n) { return a + number(+n.replace(",", "")); }).replace(/--+/g, ", ").replace(/[*_]/g, ""); }
 // Voices can babble when a very short piece ends with a period or with nothing. An exclamation point
 // cures it, and sounds just as calm.
 function tidy(t) {
