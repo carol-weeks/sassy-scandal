@@ -1125,6 +1125,119 @@ Movies and television|Which movie has the song Over the Rainbow?|The Wizard of O
 Movies and television|Who played Mary Poppins in the 1964 movie?|Julie Andrews|Judy Garland|Audrey Hepburn|Doris Day|She won an Academy Award for it.
 Movies and television|In which town did Sheriff Andy Taylor work?|Mayberry|Hooterville|Walnut Grove|Dodge City|He hardly ever carried a gun.
 Movies and television|What does the audio describer do in a movie?|tells what can be seen|sings the songs|writes the script|sells the tickets|It lets blind people follow the story between the lines.
+`, hard: `
+Animals|What is a female fox called?|a vixen|a sow|a doe|a mare|The male is called a dog fox, and the young ones are kits or cubs.
+Animals|Which bird can fly backwards?|the hummingbird|the robin|the crow|the seagull|It beats its wings dozens of times every second.
+Animals|How many hearts does an octopus have?|three|one|two|eight|Two of them pump blood through the gills, and one serves the rest of the body.
+Animals|What is a group of geese on the ground called?|a gaggle|a herd|a swarm|a litter|In the air, flying in a V, they are called a skein.
+Animals|What is a baby goat called?|a kid|a lamb|a calf|a foal|That is also where the word kidding comes from, some say.
+Animals|Which is the tallest bird?|the ostrich|the emu|the flamingo|the crane|It can stand about nine feet tall, and it runs faster than any other bird.
+Animals|What is a beaver's home called?|a lodge|a den|a burrow|a hive|The way in is under the water, so that wolves and bears stay out.
+Food|What is the main ingredient of sauerkraut?|cabbage|cucumber|turnip|lettuce|It is sliced thin, salted, and left to turn sour.
+Food|Which fruit is dried to make a prune?|a plum|a grape|a fig|an apricot|Prunes come from kinds with plenty of sugar, which dry without going bad.
+Food|Which country does feta cheese come from?|Greece|France|Italy|Spain|It is made mostly from the milk of sheep, and kept in salty water.
+Food|What gives pumpernickel bread its flour?|rye|rice|corn|oats|This dark bread comes from Germany and is baked for many hours.
+Food|Which bean is used to make most baked beans in cans?|the navy bean|the lima bean|the coffee bean|the green bean|It got its name because the American navy served it to sailors for many years.
+Food|What is calamari?|squid|crab|eel|salmon|It is often cut into rings and fried.
+Food|Which vegetable is the main part of borscht?|the beet|the carrot|the potato|the leek|The soup is loved in Ukraine and all over Eastern Europe.
+Earth|What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth|It was built as a new city, because Sydney and Melbourne both wanted the honor.
+Earth|Which desert covers much of northern Africa?|the Sahara|the Gobi|the Mojave|the Kalahari|It is about as large as the United States.
+Earth|Which is the smallest continent?|Australia|Europe|Antarctica|South America|It is the only continent that is mostly one country.
+Earth|Which state has the most people?|California|Texas|Florida|New York|Close to forty million people live there.
+Earth|What is the highest mountain in North America?|Denali|Pikes Peak|Mount Rainier|Mount Whitney|It stands in Alaska, and its old Athabascan name means the high one, or the great one.
+Earth|Which river flows through London?|the Thames|the Seine|the Danube|the Rhine|The Seine flows through Paris instead.
+Earth|What is the capital of Brazil?|Brasilia|Rio de Janeiro|Sao Paulo|Lima|It was built in only a few years, and opened in 1960.
+Science|Which planet is closest to the sun?|Mercury|Venus|Mars|Neptune|A year there lasts only 88 of our days.
+Science|What is the study of weather called?|meteorology|geology|astronomy|biology|The name comes from a Greek word for things high in the air.
+Science|What kind of scientist studies fossils?|a paleontologist|a botanist|a chemist|a psychologist|Mary Anning, who found great sea reptiles in England, was one of the first.
+Science|At how many degrees Celsius does water boil at sea level?|100|32|50|212|On the Fahrenheit scale that is 212.
+Science|What is the green stuff in leaves called?|chlorophyll|keratin|hemoglobin|calcium|It catches sunlight so that the plant can make its food.
+Science|Who discovered penicillin?|Alexander Fleming|Louis Pasteur|Jonas Salk|Thomas Edison|In 1928 some mold got into a dish in the laboratory and killed the germs around it.
+Science|What force slows things down when they rub together?|friction|magnetism|electricity|pressure|That is why your hands get warm when you rub them.
+Stories|Who wrote The Adventures of Huckleberry Finn?|Mark Twain|Jack London|Herman Melville|Robert Frost|The real name of the author was Samuel Clemens.
+Stories|Who wrote Treasure Island?|Robert Louis Stevenson|Jules Verne|Rudyard Kipling|Lewis Carroll|Long John Silver comes from this book.
+Stories|In Shakespeare, who loved Romeo?|Juliet|Ophelia|Desdemona|Cordelia|Their two families were enemies in the city of Verona.
+Stories|Who wrote The Jungle Book?|Rudyard Kipling|Mark Twain|Roald Dahl|Charles Dickens|The writer was born in India, where the stories take place.
+Stories|In Little House on the Prairie, what is the name of the family dog?|Jack|Lassie|Old Yeller|Rover|He was a brindle bulldog who trotted along under the wagon.
+Stories|Which girl with red braids came to live at Green Gables?|Anne Shirley|Heidi|Pippi|Pollyanna|The book was written by L M Montgomery of Canada.
+Stories|Who wrote The Lion, the Witch and the Wardrobe?|C S Lewis|J R R Tolkien|Beatrix Potter|A A Milne|It was the first of seven books about Narnia.
+History|Who was president during the American Civil War?|Abraham Lincoln|Andrew Jackson|Ulysses Grant|John Adams|The war lasted from 1861 to 1865.
+History|Who flew alone across the Atlantic first, in 1927?|Charles Lindbergh|Amelia Earhart|Howard Hughes|Orville Wright|The flight from New York to Paris took more than 33 hours.
+History|Which people built the city of Machu Picchu?|the Inca|the Aztecs|the Romans|the Vikings|It sits high in the mountains of Peru.
+History|Which president bought the Louisiana Territory?|Thomas Jefferson|George Washington|James Monroe|Theodore Roosevelt|It doubled the size of the country for about fifteen million dollars.
+History|Which woman guided and translated for Lewis and Clark?|Sacagawea|Pocahontas|Annie Oakley|Clara Barton|She was Shoshone, and she carried her baby son on the journey.
+History|In which state did the Wright brothers make their first powered flight?|North Carolina|Ohio|Virginia|Florida|It happened near Kitty Hawk in December of 1903.
+History|Which country gave the Statue of Liberty to America?|France|England|Italy|Spain|It came over the ocean in hundreds of pieces.
+Music|How many keys does a full size piano have?|88|64|76|100|There are 52 white ones and 36 black ones.
+Music|Which singer was known as the Man in Black?|Johnny Cash|Willie Nelson|Hank Williams|Elvis Presley|He said he wore it for the poor and for people who were forgotten.
+Music|What is the smallest instrument in a string quartet?|the violin|the cello|the viola|the double bass|It also plays the highest notes, and there are two of them in the group.
+Music|Who wrote the song This Land Is Your Land?|Woody Guthrie|Bob Dylan|Stephen Foster|Irving Berlin|It was written in 1940.
+Music|What kind of instrument is a tuba?|brass|string|woodwind|percussion|If you straightened out all its tubes, it would be around 16 feet long or more.
+Music|Which musical tells about the von Trapp family?|The Sound of Music|Oklahoma|Cats|Annie|The real family sang together and settled in Vermont.
+Music|What does a conductor hold?|a baton|a bow|a mallet|a pick|Some conductors use only their hands.
+Sports|How many players from one team are on a baseball field?|nine|eleven|six|seven|That counts the pitcher and the catcher.
+Sports|What do bowlers call three strikes in a row?|a turkey|a spare|a split|a gutter|Long ago, bowling alleys gave real birds as prizes.
+Sports|In which sport do you find a pitcher's mound?|baseball|hockey|tennis|soccer|The mound is ten inches high.
+Sports|How many rings are on the Olympic flag?|five|four|six|seven|They stand for the parts of the world that came together for the games.
+Sports|Which horse race is called the Run for the Roses?|the Kentucky Derby|the Preakness|the Belmont Stakes|the Grand National|The winner wears a blanket made of hundreds of roses.
+Sports|What color is the belt of an expert in karate?|black|green|brown|purple|White comes first, and a black one takes years of work.
+Sports|How long is a football field from goal line to goal line?|100 yards|50 yards|80 yards|150 yards|Each end zone adds ten more yards.
+Kitchen|How many teaspoons are in a tablespoon?|three|two|four|six|So half a tablespoon is one and a half teaspoons.
+Kitchen|How many cups are in a quart?|four|two|eight|three|And four quarts make a gallon.
+Kitchen|What does it mean to saute something?|cook it quickly in a little fat|boil it for hours|freeze it|bake it in a crust|The word is French and means jumped, because the food is tossed in the pan.
+Kitchen|What is a cast iron pan rubbed and baked with to season it?|oil|sugar|vinegar|flour|The heat turns it into a hard, slick coat.
+Kitchen|Which herb is used most in a classic pesto?|basil|dill|sage|mint|The sauce comes from Genoa in Italy.
+Kitchen|What is a double boiler good for?|melting chocolate gently|frying chicken|toasting bread|grinding coffee|Steam warms the upper pot, so nothing scorches.
+Kitchen|What does it mean to marinate meat?|soak it in a seasoned liquid|pound it flat|slice it thin|dry it in the sun|Keep it in the refrigerator while it soaks.
+Holidays|Which holiday falls on the first Monday of September in America?|Labor Day|Memorial Day|Veterans Day|Columbus Day|It honors working people, and many call it the end of summer.
+Holidays|What day comes forty-six days before Easter?|Ash Wednesday|Palm Sunday|Good Friday|Pentecost|It is the first day of Lent.
+Holidays|On which date is Veterans Day?|November 11|July 4|May 1|December 7|The fighting in World War One stopped on that day in 1918.
+Holidays|Which day remembers the crucifixion of Jesus?|Good Friday|Palm Sunday|Ash Wednesday|Christmas Eve|It comes two days before Easter.
+Holidays|What is Cinco de Mayo in English?|the fifth of May|the first of May|the Day of the Dead|Independence Day|It remembers a battle that Mexico won at Puebla in 1862.
+Holidays|How many candles burn on the last night of Hanukkah, with the helper candle?|nine|seven|eight|twelve|There is one for each of the eight nights, and one to light the others.
+Holidays|What do people do on April 1?|play tricks|plant trees|color eggs|wear green|It is April Fools' Day, and nobody is sure how it began.
+The Bible|Who led the people of Israel after Moses died?|Joshua|Aaron|Samuel|Gideon|Under this leader the walls of Jericho fell.
+The Bible|How many books are in the New Testament?|27|39|12|66|With the 39 books of the Old Testament, that makes 66.
+The Bible|Who was the father of King Solomon?|David|Saul|Jesse|Samuel|Solomon's mother was Bathsheba.
+The Bible|What was the first miracle of Jesus in the Gospel of John?|turning water into wine|walking on the sea|feeding the crowd|healing a blind man|It happened at a wedding in Cana.
+The Bible|In which river was Jesus baptized?|the Jordan|the Nile|the Euphrates|the Tigris|John the Baptist did it.
+The Bible|Which disciple said three times that he did not know Jesus?|Peter|Thomas|Andrew|Matthew|After the third time, a rooster crowed.
+The Bible|What were the names of Noah's sons?|Shem, Ham and Japheth|Cain, Abel and Seth|James, John and Andrew|Reuben, Simeon and Levi|Their wives were on the ark as well.
+Words|What do you call a word that describes a noun?|an adjective|a verb|an adverb|a pronoun|Sassy is one, and so is fabulous.
+Words|What do you call two words that are made into one, like rainbow?|a compound word|a contraction|a prefix|a rhyme|Cupcake, sunflower and bedroom are some more.
+Words|Which mark shows that something belongs to somebody, as in the dog's bone?|an apostrophe|a comma|a colon|a hyphen|It also stands in for missing letters, as in do not and don't.
+Words|What does the Latin et cetera mean?|and the rest|for example|by the way|in the end|It is often written as etc.
+Words|What do you call a poem of five lines with a funny rhyme?|a limerick|a sonnet|a haiku|a ballad|It shares its name with a city in Ireland.
+Words|What do you call a book that someone writes about their own life?|an autobiography|a dictionary|an atlas|a novel|If somebody else writes it, leave off the auto.
+Words|How many syllables are in the word refrigerator?|five|four|six|three|Re, frig, er, a, tor.
+Money|Whose face is on the American dime?|Franklin Roosevelt|Thomas Jefferson|John Kennedy|Abraham Lincoln|He helped to start the March of Dimes against polio.
+Money|What money is used in Mexico?|the peso|the real|the dollar|the lira|Several other countries use money with the same name.
+Money|What money is used in England?|the pound|the euro|the franc|the crown|Scotland, Wales and Northern Ireland use it too.
+Money|How many nickels make five dollars?|one hundred|fifty|twenty|five hundred|Twenty of them make one dollar.
+Money|What do you call money that you pay for a home loan every month?|a mortgage payment|a tip|a refund|an allowance|Part of it pays back the loan, and part of it is interest.
+Money|Who is on the twenty dollar bill that came out in 1928?|Andrew Jackson|Benjamin Franklin|George Washington|Ulysses Grant|Before that, other faces had been on it, such as Grover Cleveland.
+Money|What is the money you get back when you pay too much tax?|a refund|a raise|a bonus|a fine|It is your own money coming home.
+Getting around|What is the right side of a ship called?|starboard|port|bow|stern|The name comes from the steering oar, which was on that side.
+Getting around|What is the front of a ship called?|the bow|the stern|the keel|the mast|It sounds like the one you take after a play.
+Getting around|Which tool on a car tells how far it has gone?|the odometer|the speedometer|the radiator|the gas gauge|The speedometer tells how fast you go.
+Getting around|What do you call the person who steers a gondola?|a gondolier|a conductor|a jockey|a porter|In Venice they must pass an examination.
+Getting around|Which company made the Model T?|Ford|Chevrolet|Dodge|Cadillac|More than fifteen million of them were built.
+Getting around|What do you call the place where trains stop to let people on?|a platform|a runway|a harbor|a hangar|Bumps along the edge warn blind travelers to stand back.
+Getting around|What is a boat with two hulls called?|a catamaran|a canoe|a tugboat|a barge|The name comes from Tamil words for tied wood.
+The body|How many bones does a grown person usually have?|206|100|152|312|A baby is born with more, and some of them grow together.
+The body|Which is the smallest bone in the body?|the stirrup in the ear|the little toe|the kneecap|the tip of the nose|It is about as big as a grain of rice.
+The body|What is the big muscle under the lungs that helps you breathe?|the diaphragm|the biceps|the calf|the hamstring|When it jumps, you get the hiccups.
+The body|Which organs clean the blood and make urine?|the kidneys|the lungs|the tonsils|the intestines|Most people have two, and can live with one.
+The body|What is the colored part of the eye called?|the iris|the retina|the lens|the eyelid|It is named for the Greek goddess of the rainbow.
+The body|What is the medical name for the windpipe?|the trachea|the femur|the spleen|the aorta|It carries air to the lungs.
+The body|What does a cardiologist take care of?|hearts|feet|skin|teeth|The word comes from the Greek kardia.
+Movies and television|What is the name of the town where the Flintstones live?|Bedrock|Springfield|Mayberry|Hooterville|Their neighbors are Barney and Betty Rubble.
+Movies and television|Who played Dorothy in the 1939 film The Wizard of Oz?|Judy Garland|Shirley Temple|Doris Day|Julie Andrews|She was sixteen when filming began.
+Movies and television|In which state does the show Dallas take place?|Texas|Oklahoma|California|Georgia|Millions of people wanted to know who shot J R.
+Movies and television|What is the name of the ranch on Dallas?|Southfork|Ponderosa|Green Acres|High Chaparral|The real ranch is near the city, and you can visit it.
+Movies and television|Who was the host of The Tonight Show from 1962 to 1992?|Johnny Carson|Ed Sullivan|Bob Hope|Jack Benny|Ed McMahon said, Here's Johnny, every night.
+Movies and television|Which four friends lived together in Miami in a show from 1985?|the Golden Girls|the Waltons|the Partridges|the Jetsons|They solved most things with cheesecake at the kitchen table.
+Movies and television|In Gone with the Wind, what is the name of Scarlett's home?|Tara|Manderley|Graceland|Monticello|The story begins there, in Georgia.
 `, challenging: `
 Animals|What is a baby kangaroo called?|a joey|a kit|a pup|a leveret|A leveret is a young hare.
 Animals|Which animal has the longest pregnancy of any living mammal?|the elephant|the blue whale|the giraffe|the camel|It lasts about twenty-two months.

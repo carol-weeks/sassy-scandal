@@ -17,18 +17,18 @@ var WORD_GAMES = [
   { id: "points", name: "Put Your Points on It", rounds: 8, about: "Trivia. You decide how sure you are.", how: "You start with 100 points. First you hear only the theme. Decide how many points to put on it, and then answer. Right, and you win them. Wrong, and you lose them." }
 ];
 var WORD_GAME = {}; WORD_GAMES.forEach(function (g) { WORD_GAME[g.id] = g; });
-var EASIER = { easy: "Easy", medium: "Medium", challenging: "Challenging" };
-var PAIRS = { easy: 6, medium: 8, challenging: 12 };
+var EASIER = { easy: "Easy", medium: "Medium", hard: "Hard", challenging: "Challenging" };
+var PAIRS = { easy: 6, medium: 8, hard: 10, challenging: 12 };
 var GAME_LEVEL = {
-  match: { easy: "Six pairs, 12 cards.", medium: "Eight pairs, 16 cards.", challenging: "Twelve pairs, 24 cards." },
-  clique: { easy: "Three groups of three words.", medium: "Three groups of four words.", challenging: "Four groups of four words." },
-  fib: { easy: "Three facts, and a second try.", medium: "Four facts, one try.", challenging: "Five facts, one try." },
-  clue: { easy: "Four answers to choose from.", medium: "Six answers to choose from.", challenging: "Nine answers to choose from." },
-  first: { easy: "Three moments, far apart.", medium: "Four moments.", challenging: "Six moments, close together." },
-  number: { easy: "Eight guesses. Within 10 percent is fine.", medium: "Seven guesses. Within 5 percent is fine.", challenging: "Six guesses, and it has to be exact." },
-  passport: { easy: "Three languages, and a second try.", medium: "Four languages, one try.", challenging: "Six languages, one try." },
-  saying: { easy: "Three meanings, and a second try.", medium: "Four meanings, one try.", challenging: "Six meanings, one try." },
-  points: { easy: "Gentle questions.", medium: "Trickier questions.", challenging: "For the know it alls." }
+  match: { easy: "Six pairs, 12 cards.", medium: "Eight pairs, 16 cards.", hard: "Ten pairs, 20 cards.", challenging: "Twelve pairs, 24 cards." },
+  clique: { easy: "Three groups of three words.", medium: "Three groups of four words.", hard: "Four groups of three words.", challenging: "Four groups of four words." },
+  fib: { easy: "Three facts, and a second try.", medium: "Four facts, one try.", hard: "Four facts, and a wrong pick costs a point.", challenging: "Five facts, one try." },
+  clue: { easy: "Four answers to choose from.", medium: "Six answers to choose from.", hard: "Seven answers to choose from.", challenging: "Nine answers to choose from." },
+  first: { easy: "Three moments, far apart.", medium: "Four moments.", hard: "Five moments.", challenging: "Six moments, close together." },
+  number: { easy: "Eight guesses. Within 10 percent is fine.", medium: "Seven guesses. Within 5 percent is fine.", hard: "Six guesses. Within 2 percent is fine.", challenging: "Six guesses, and it has to be exact." },
+  passport: { easy: "Three languages, and a second try.", medium: "Four languages, one try.", hard: "Five languages, one try.", challenging: "Six languages, one try." },
+  saying: { easy: "Three meanings, and a second try.", medium: "Four meanings, one try.", hard: "Five meanings, one try.", challenging: "Six meanings, one try." },
+  points: { easy: "Gentle questions.", medium: "Trickier questions.", hard: "Questions that make you think.", challenging: "For the know it alls." }
 };
 // Meanings that are too much alike to be offered together.
 var ALIKE = [["once in a blue moon", "when pigs fly"], ["spill the beans", "let the cat out of the bag"], ["a piece of cake", "pass with flying colors", "a dime a dozen"], ["add fuel to the fire", "make a mountain out of a molehill"], ["under the weather", "feel like a fish out of water"], ["bite the bullet", "burn the midnight oil"], ["turn over a new leaf", "bury the hatchet"], ["barking up the wrong tree", "make a mountain out of a molehill"],
@@ -89,7 +89,7 @@ WordGame.prototype = {
   status: function () { return (this.rounds > 1 ? "Round " + (this.round + 1) + " of " + this.rounds + ". " : "") + "Theme: " + this.theme + ". " + plural(this.points, "point") + "."; },
   // The first round is about the theme of the puzzle: which three words belong to it?
   warmUp: function () {
-    var T = this.own, near = plainWords(T.topic + " " + T.title), fix = makeRng(seedOf("theme " + [this.id, this.level, this.n].join(" "))), want = { easy: 2, medium: 3, challenging: 4 }[this.level], had = T.words.slice(), others = [];
+    var T = this.own, near = plainWords(T.topic + " " + T.title), fix = makeRng(seedOf("theme " + [this.id, this.level, this.n].join(" "))), want = { easy: 2, medium: 3, hard: 4, challenging: 4 }[this.level], had = T.words.slice(), others = [];
     shuffled(PUZZLE_THEMES[this.level], fix).forEach(function (o) {
       if (others.length >= want || o === T || o.words.some(function (w) { return had.indexOf(w) >= 0; }) || plainWords(o.topic + " " + o.title).some(function (w) { return near.indexOf(w) >= 0; })) return;
       others.push(trio(shuffled(o.words, fix).map(capitals))); had = had.concat(o.words);
@@ -98,38 +98,38 @@ WordGame.prototype = {
     this.ask("Which three words belong to this theme?", [this.answer].concat(others));
   },
   deal: function () {
-    var me = this, l = this.level, k = { easy: 0, medium: 1, challenging: 2 }[l], i, n; this.lines = []; this.entry = false; this.tried = {}; this.miss = 0; this.phase = "ask"; this.warm = false; if (!this.round && this.id !== "match") return this.warmUp();
+    var me = this, l = this.level, k = LEVEL_IDS.indexOf(l), i, n; this.lines = []; this.entry = false; this.tried = {}; this.miss = 0; this.phase = "ask"; this.warm = false; if (!this.round && this.id !== "match") return this.warmUp();
     if (this.id === "match") {
       // The words come from the theme of the word search with the same number. The cards lie in a new order each time.
       n = PAIRS[l]; var T = this.card_(), two = shuffled(T.words, this.fix).slice(0, n).map(capitals);
       this.deck = shuffled(two.concat(two), this.rng).map(function (w) { return { word: w, up: false, done: false }; }); this.pairs = n; this.got = 0; this.misses = 0; this.most = n * 3;
       this.prompt = n + " pairs are hiding in " + n * 2 + " cards."; this.layCards();
     } else if (this.id === "clique") {
-      var size = k ? 4 : 3, groups = k === 2 ? 4 : 3, pile = this.card_();
+      var size = [3, 4, 3, 4][k], groups = [3, 3, 4, 4][k], pile = this.card_();
       var picks = shuffled(pile.groups, this.fix).slice(0, groups).map(function (g) { return { topic: g.topic, words: shuffled(g.words, me.fix).slice(0, size).map(capitals), done: false }; });
       this.groups = picks; this.size = size; this.picked = []; this.named = []; this.chances = 4; this.most += groups * 2; this.cards = shuffled([].concat.apply([], picks.map(function (g) { return g.words; })), this.rng);
       this.prompt = groups + " groups of " + size + " words are hiding here."; this.lay();
     } else if (this.id === "fib") {
-      n = 3 + k; var f = this.card_(); this.answer = f.fib; this.more = "The truth: " + f.more; this.most += 2;
+      n = [3, 4, 4, 5][k]; var f = this.card_(); this.answer = f.fib; this.more = "The truth: " + f.more; this.most += 2;
       this.ask("Which one is the fib?", [f.fib].concat(shuffled(f.truths, this.fix).slice(0, n - 1)));
     } else if (this.id === "passport") {
       var w = this.card_(), langs = []; ORIGINS.forEach(function (o) { if (langs.indexOf(o.from) < 0 && o.from !== w.from && w.not.indexOf(o.from) < 0) langs.push(o.from); });
-      this.answer = w.from; this.more = titleCase(w.word) + " comes from " + w.from + ". " + w.story; this.most += 2; this.ask("Which language gave us the word " + w.word + "?", [w.from].concat(shuffled(langs, this.fix).slice(0, [2, 3, 5][k])));
+      this.answer = w.from; this.more = titleCase(w.word) + " comes from " + w.from + ". " + w.story; this.most += 2; this.ask("Which language gave us the word " + w.word + "?", [w.from].concat(shuffled(langs, this.fix).slice(0, [2, 3, 4, 5][k])));
     } else if (this.id === "saying") {
       var s = this.card_(), near = [s[0]]; ALIKE.forEach(function (a) { if (a.indexOf(s[0]) >= 0) near = near.concat(a); });
       this.answer = titleCase(s[1]); this.more = titleCase(s[0]) + " means " + s[1] + ". " + s[2]; this.most += 2;
       var others = []; shuffled(SAYINGS, this.fix).forEach(function (x) { if (near.indexOf(x[0]) >= 0 || ALIKE.some(function (a) { return a.indexOf(x[0]) >= 0 && others.some(function (o) { return a.indexOf(o[0]) >= 0; }); })) return; others.push(x); });
-      this.ask(titleCase(s[0]) + ". What does that mean?", [this.answer].concat(others.slice(0, [2, 3, 5][k]).map(function (x) { return titleCase(x[1]); })));
+      this.ask(titleCase(s[0]) + ". What does that mean?", [this.answer].concat(others.slice(0, [2, 3, 4, 5][k]).map(function (x) { return titleCase(x[1]); })));
     } else if (this.id === "clue") {
       var c = this.card_(); this.card = c; this.shown = 1; this.worth = 5; this.most += 5; this.answer = c.answer;
-      this.choices = shuffled([c.answer].concat(shuffled(CLUES.filter(function (x) { return x.kind === c.kind && x !== c; }), this.fix).slice(0, [3, 5, 8][k]).map(function (x) { return x.answer; })), this.rng);
+      this.choices = shuffled([c.answer].concat(shuffled(CLUES.filter(function (x) { return x.kind === c.kind && x !== c; }), this.fix).slice(0, [3, 5, 6, 8][k]).map(function (x) { return x.answer; })), this.rng);
       this.prompt = { person: "Who am I?", place: "Where am I?", animal: "What animal am I?", thing: "What am I?" }[c.kind]; this.clueButtons();
     } else if (this.id === "first") {
-      n = [3, 4, 6][k]; var gap = [60, 20, 4][k], line = this.card_().events, list = [];
+      n = [3, 4, 5, 6][k]; var gap = [60, 20, 10, 4][k], line = this.card_().events, list = [];
       while (list.length < n) { list = []; shuffled(line, this.fix).forEach(function (e) { if (list.length < n && list.every(function (x) { return Math.abs(x.year - e.year) >= gap; })) list.push(e); }); }
       this.events = shuffled(list, this.rng); this.order = list.slice().sort(function (x, y) { return x.year - y.year; }); this.put = []; this.most += n; this.worth = n; this.prompt = "What came first?"; this.eventButtons();
     } else if (this.id === "number") {
-      this.card = this.card_(); this.tries = [8, 7, 6][k]; this.most += 5; this.entry = true; this.prompt = this.card.q; this.buttons = []; this.guesses = 0;
+      this.card = this.card_(); this.tries = [8, 7, 6, 6][k]; this.most += 5; this.entry = true; this.prompt = this.card.q; this.buttons = []; this.guesses = 0;
     } else {
       this.card = this.card_(); this.phase = "bet"; this.prompt = "How many points do you put on it?";
       this.buttons = [10, 25, 50].filter(function (x) { return x <= me.points || x === 10; }).concat(this.points > 50 ? [this.points] : []).map(function (x) { return { id: "bet" + x, label: x === me.points && x > 50 ? "All " + x + " of them" : x + " points" }; });
@@ -224,7 +224,8 @@ WordGame.prototype = {
     }
     if (right) { var p = this.miss ? 1 : 2; this.points += p; return this.told("right", this.yes() + " " + plural(p, "point") + ".", this.more); }
     if (this.level === "easy" && !this.miss) { this.miss = 1; this.tried[c] = true; this.choiceButtons(); return [{ sound: "wrong" }, { say: this.no() + (this.id === "fib" && !this.warm ? " That one is true!" : "") + " Try once more, for one point. " + this.buttons.map(function (b, i) { return (i + 1) + ": " + b.label + (/[.!?]$/.test(b.label) ? "" : "."); }).join(" ") }]; }
-    return this.told("wrong", this.no() + (this.id === "fib" && !this.warm ? " That one is true! The fib was: " + this.answer : ""), this.more);
+    var cost = this.id === "fib" && this.level === "hard" && !this.warm && this.points > 0; if (cost) this.points--;
+    return this.told("wrong", this.no() + (this.id === "fib" && !this.warm ? " That one is true! The fib was: " + this.answer : "") + (cost ? " You lose a point." : ""), this.more);
   },
   check: function () {
     var me = this; if (this.picked.length < this.size) return [{ sound: "bump" }, { say: "Pick " + this.size + " words first. You have " + this.picked.length + "." }];
@@ -244,7 +245,7 @@ WordGame.prototype = {
   },
   guess: function (text) {
     if (!this.entry) return []; var n = parseInt(String(text).replace(/[,\s]/g, ""), 10), c = this.card; if (!(n >= 0) || n > 1e9) return [{ sound: "bump" }, { say: "Please type a number." }];
-    this.guesses++; var off = Math.abs(n - c.n), room = Math.floor(c.n * { easy: 0.1, medium: 0.05, challenging: 0 }[this.level]), truth = "The number is " + commas(c.n) + ". " + c.more, left = this.tries - this.guesses;
+    this.guesses++; var off = Math.abs(n - c.n), room = Math.floor(c.n * { easy: 0.1, medium: 0.05, hard: 0.02, challenging: 0 }[this.level]), truth = "The number is " + commas(c.n) + ". " + c.more, left = this.tries - this.guesses;
     if (off <= room) { var p = Math.max(1, 6 - this.guesses); this.points += p; return this.told("right", (off ? "Close enough, honey!" : "Exactly right!") + " " + plural(p, "point") + ".", truth); }
     if (!left) return this.told("wrong", "That was the last guess.", truth);
     this.lines.push(commas(n) + " is too " + (n < c.n ? "low" : "high") + "."); return [{ sound: n < c.n ? "up" : "down" }, { say: commas(n) + ". " + (n < c.n ? "Higher." : "Lower.") + (off <= Math.max(1, c.n * 0.15) ? " You are close." : "") + " " + plural(left, "guess").replace("guesss", "guesses") + " left." }];
