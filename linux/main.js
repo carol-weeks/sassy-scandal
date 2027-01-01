@@ -312,7 +312,7 @@ class Win {
     this.spots = [0, 1].map(i => { const w = new Gtk.DrawingArea({ can_focus: i === 0, height_request: 1 }); w.get_accessible().set_role(Atk.Role.LABEL); w.connect("focus-in-event", () => { da.queue_draw(); return false; }); w.connect("focus-out-event", () => { da.queue_draw(); return false; }); return w; });
     this.name(this.spots[0], "Letters, " + G.p.size + " by " + G.p.size); this.spot = 0;
     const left = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL, hexpand: true }); for (const w of this.spots) left.pack_start(w, false, false, 0); left.pack_start(da, false, false, 0);
-    const words = new Gtk.Grid({ row_spacing: 6, column_spacing: 6, column_homogeneous: true });
+    const words = new Gtk.Grid({ row_spacing: 6, column_spacing: 6, column_homogeneous: true }); words.get_accessible().set_role(Atk.Role.PANEL); this.name(words, "Words to look for");
     this.wordButtons = G.p.words.map((w, i) => {
       const b = new Gtk.Button({ hexpand: true }), l = new Gtk.Label({ label: w.show, wrap: true }); b.add(l); b._text = l; b._w = w; b.connect("clicked", () => { if (this.G) this.run(this.G.hint(w)); });
       b.get_style_context().add_class("word"); words.attach(b, i % 2, Math.floor(i / 2), 1, 1); return b;
@@ -425,8 +425,25 @@ class Win {
   resultPage(G) { this.persist(); this.show(NS.resultSpec(this.save(), G, !!this.user), ["result"]); }
   leaveGame() { const G = this.G; this.stopGame(); this.open("level", G.level); }
   keysHelp() { this.toGrid(); this.say(NS.HELP_KEYS.join(" "), true, "Reading the keys. Press Escape to leave the puzzle, or any other key to go on."); }
+  // The word list: W opens it, the arrows go from word to word, W or Escape goes back to the letters.
+  // With the app's voice off the screen reader reads the word that has the focus.
+  inWords() { return !!this.G && !this.G.over && this.wordButtons.includes(this.win.get_focus()); }
+  toWord(w, open) {
+    const ev = this.G.look(open ? null : w), b = this.wordButtons.find(x => x._w === w); this.quiet = true; b.grab_focus(); this.quiet = false;
+    if (this.settings.speech) this.run(ev); else this.status.set_text(NS.sayText(ev[0].say));
+  }
+  leaveWordList() { const ev = this.G.go(this.G.r, this.G.c, true); this.toGrid(); this.run(ev); }
+  wordListKey(k) {   // true if it was used
+    if (k === "w") { this.leaveWordList(); return true; }
+    const to = { Down: 1, Right: 1, Up: -1, Left: -1, Home: "first", End: "last" }[k]; if (!to) return false;
+    const w = this.G.nextWord(this.win.get_focus()._w, to); if (w) this.toWord(w);
+    else { const t = to > 0 ? "Last word." : "First word."; this.audio.play("bump"); if (this.settings.speech) this.say(t, true); else this.status.set_text(t); }
+    return true;
+  }
   key(name, shift) {   // a key in a puzzle; true if it was used
-    const G = this.G, k = name.replace(/^KP_/, ""), m = { Up: [-1, 0], Down: [1, 0], Left: [0, -1], Right: [0, 1] }[k]; let ev = null;
+    const G = this.G, k = name.replace(/^KP_/, ""), m = { Up: [-1, 0], Down: [1, 0], Left: [0, -1], Right: [0, 1] }[k], isW = k.toLowerCase() === "w"; let ev = null;
+    if (G.over && isW) return true;
+    if (this.inWords() && this.wordListKey(isW ? (shift ? "" : "w") : k)) return true;
     if (m) ev = G.move(...m);
     else if (/^(space|Return|Enter)$/.test(k)) { if (!this.spots.includes(this.win.get_focus())) return false; ev = G.mark(); }
     else if (k === "Home") ev = G.go(G.r, 0); else if (k === "End") ev = G.go(G.r, G.p.size - 1);
@@ -434,6 +451,7 @@ class Win {
     else if (k === "BackSpace") ev = G.cancel();
     else if (k === "9") { this.keysHelp(); return true; }
     else if (/^[0-8]$/.test(k)) ev = [() => G.spell(), () => G.line("row"), () => G.line("column"), () => G.line("down"), () => G.line("up"), () => G.around(), () => G.where(), () => G.list(), () => G.hint()][+k]();
+    else if (isW && !shift) { this.toWord(G.left()[0], true); return true; }
     else if (/^[a-zA-Z]$/.test(k)) ev = G.jump(k, shift);
     if (!ev) return false;
     if (G.over) return true;
@@ -496,7 +514,7 @@ class Win {
     if (name === "F3") { st.sounds = !st.sounds; this.persist(); this.say(st.sounds ? "Sound effects on." : "Sound effects off.", true); return true; }
     if (name === "F4") { st.music = !st.music; this.persist(); this.audio.refreshMusic(); this.say(st.music ? "Music on." : "Music off.", true); return true; }
     if (name === "Escape") {
-      this.speaker.stop(); if (this.backFn) this.backFn();
+      this.speaker.stop(); if (this.inWords()) { this.leaveWordList(); return true; } if (this.backFn) this.backFn();
       return true;
     }
     if (this.win.get_focus() instanceof Gtk.Entry) return false;
@@ -534,6 +552,15 @@ function selfTest(w) {
         w.key("Right"); G.start = { r: 2, c: 2 }; shot(l); if (l === "medium") { w.settings.contrast = true; w.applyStyle(); w.area.queue_draw(); shot("contrast"); w.settings.contrast = false; w.applyStyle(); }
         // With the app's voice off every letter goes to the screen reader, by the focus.
         w.settings.speech = false; G.start = null; G.r = 3; G.c = 3; w.key("Right"); if (focusName() !== G.letter()) fail("reader letter: " + focusName()); w.key("Down"); if (focusName() !== G.letter()) fail("reader letter 2"); w.key("1"); if (!focusName().startsWith("Row 5. ")) fail("reader row: " + focusName()); w.settings.speech = true;
+        // The word list, with the app's voice and with a screen reader.
+        for (const v of [true, false]) {
+          w.settings.speech = v; w.toGrid(); const two = G.left().length > 1, on = () => w.win.get_focus()._w; w.key("w"); if (on() !== G.left()[0] || !w.status.get_text().startsWith("Words to look for, ")) fail("word list");
+          if (!v && !focusName().startsWith(G.left()[0].show)) fail("reader on the word list: " + focusName());
+          const at = G.r * 100 + G.c; w.key("Down"); if (on() !== G.left()[two ? 1 : 0]) fail("next word"); w.key("End"); w.key("Down"); if (on() !== G.left()[G.left().length - 1] || w.status.get_text() !== "Last word.") fail("last word"); w.key("Home"); if (on() !== G.left()[0]) fail("first word");
+          w.key("w"); if (!w.spots.includes(w.win.get_focus()) || G.r * 100 + G.c !== at) fail("back to the letters"); if (!v && !focusName().startsWith(G.letter())) fail("reader back on the letters: " + focusName());
+          w.key("W", true); if (!w.spots.includes(w.win.get_focus())) fail("Shift and W"); w.key("w"); w.key("e"); if (!w.spots.includes(w.win.get_focus())) fail("a letter leaves the list");
+        }
+        w.settings.speech = true;
         const last = ws[ws.length - 1]; w.wordButtons.find(b => b._w === last).grab_focus(); for (let i = 0; i < 3; i++) w.run(G.hint(last)); if (!G.over) fail("not over"); settle();
         w.resultPage(G); settle(); if (w.save().done[l][7].s !== 1 && l !== "easy") { if (w.save().done[l][7].s !== 2) fail("stars"); } if (l === "easy") shot("result"); n++;
       }
@@ -557,7 +584,7 @@ function selfTest(w) {
       }
       w.settings.speech = false; w.startWords("match", "easy"); w.wBtns[1].grab_focus(); w.wBtns[1].clicked(); if (!focusName().includes("Card 2, " + w.W.deck[1].word)) fail("reader on cards: " + focusName()); w.wordKey("Down"); if (w.win.get_focus() !== w.wBtns[5]) fail("arrows after the reader"); w.wBtns[5].clicked(); if (!/match/.test(focusName())) fail("reader on the second card: " + focusName()); w.settings.speech = true; w.leaveWords();
       w.settings.speech = false; w.startWords("saying", "medium"); while (w.W.phase !== "told") w.wordKey("1"); if (!focusName().includes("belong to the theme")) fail("reader in the theme round: " + focusName()); w.wordKey("n"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "gamelevel") fail("leave words");
-      w.startGame("easy", 9); const v = w.G.left()[0]; w.run(w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1))); w.leaveGame(); if (w.pageId !== "level") fail("leave"); w.startGame("easy", 9); if (!w.G.again) fail("started puzzle not kept"); w.leaveGame();
+      w.startGame("easy", 9); const v = w.G.left()[0]; w.run(w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1))); w.leaveGame(); if (w.pageId !== "level") fail("leave"); w.startGame("easy", 9); if (!w.G.again) fail("started puzzle not kept"); w.key("w"); if (w.win.get_focus()._w !== w.G.left()[0]) fail("found words are not in the list"); w.key("w"); w.leaveGame();
     } else {
       w.accountPage(); w.settingsPage(); shot("settings"); if (!w.settings.speech) fail("Piper is not on at first"); w.readerCombo.set_active(1); if (w.settings.speech || !loadStore().reader) fail("screen reader not chosen"); w.useProfile(null); if (w.settings.speech) fail("the choice is not kept for a guest"); w.newPlayerPage(); w.problem("Please type a name first.", null); if (focusName() !== "Please type a name first.") fail("reader does not get messages: " + focusName()); w.signInPage(); if (w.settings.speech) fail("sign in page talks over the reader"); w.useProfile(null); w.settingsPage(); w.setReader(false); if (w.readerCombo.get_active() !== 0 || !w.settings.speech || loadStore().reader) fail("Piper not chosen"); shot("settings"); w.helpPage(); w.newPlayerPage(true); w.signInPage(); shot("signin");
       // A real player with a password, saved and read back.

@@ -4,7 +4,7 @@
 // "say" is a list of pieces: plain words, or { l: "CAT" } for letters read out one by one.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.8.0";
+var VERSION = "1.9.0";
 var PER_LEVEL = 800;
 var LEVELS = {
   easy: { name: "Easy", size: 8, count: 6, min: 3, max: 6, dirs: [[0, 1], [1, 0]], how: "Words go across and down." },
@@ -266,6 +266,20 @@ Game.prototype = {
     return [{ say: t }];
   },
   list: function () { var l = this.left(); return [{ say: [plural(l.length, "word") + " left: " + l.map(function (w) { return w.show; }).join(", ") + "."] }]; },
+  // The word list, opened with W: first all the words, and then one at a time with the arrows.
+  look: function (w) {
+    var l = this.left(), t;
+    if (w) return [{ say: [w.show + ", " + (l.indexOf(w) + 1) + " of " + l.length + "."] }];
+    t = "Words to look for, " + l.length + " left: " + l.map(function (x) { return x.show; }).join(", ") + ".";
+    if (!this.looked) t += " Arrow keys go from word to word. Enter gives a hint. W goes back to the letters.";
+    this.looked = true; return [{ say: [t] }];
+  },
+  // The word that key goes to from word w (which may be found by now); nothing at either end.
+  nextWord: function (w, key) {
+    var l = this.left(), all = this.p.words, at = all.indexOf(w);
+    if (key === "first") return l[0]; if (key === "last") return l[l.length - 1];
+    return key > 0 ? l.filter(function (x) { return all.indexOf(x) > at; })[0] : l.filter(function (x) { return all.indexOf(x) < at; }).pop();
+  },
   // Spells the next word that is left, a new one each time.
   spell: function () { var l = this.left(); if (!l.length) return []; this.speller = ((this.speller === undefined ? -1 : this.speller) + 1) % l.length; var w = l[this.speller]; return [{ say: [w.show + ".", { l: w.w }] }]; },
   // Three helps for each word: where it starts, which way it goes, and then the whole word.
