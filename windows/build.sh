@@ -27,7 +27,7 @@ cp ../VOICES.md $D/VOICES.txt
 rsvg-convert -w 256 -h 256 ../data/org.sona.SassySearches.svg -o build/icon.png
 magick build/icon.png -define icon:auto-resize=256,64,48,32,16 $D/resources/app/icon.ico
 # Nothing may be missing.
-for f in main.js voices.js icon.ico www/index.html www/app.js www/voice.js www/words.js www/letters/kristin/a.wav www/letters/joe/z.wav voices/kristin/voice.onnx voices/joe/voice.onnx voices/espeak-ng-data/en_dict node_modules/sherpa-onnx-win-x64/sherpa-onnx.node; do [ -s "$D/resources/app/$f" ] || { echo "MISSING: $f"; exit 1; }; done
+for f in main.js voices.js icon.ico www/index.html www/app.js www/voice.js www/words.js www/facts.js www/games.js www/letters/kristin/a.wav www/letters/joe/z.wav voices/kristin/voice.onnx voices/joe/voice.onnx voices/espeak-ng-data/en_dict node_modules/sherpa-onnx-win-x64/sherpa-onnx.node; do [ -s "$D/resources/app/$f" ] || { echo "MISSING: $f"; exit 1; }; done
 (cd build && zip -qr6 SassySearches-Windows.zip SassySearches) &
 makensis -V2 -DSRC=build/SassySearches -DOUT=build/SassySearches-Setup.exe -DVERSION=$VERSION -NOCD installer.nsi
 wait $!

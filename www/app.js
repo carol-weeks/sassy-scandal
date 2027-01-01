@@ -121,7 +121,7 @@ function show(spec) {
 function open(name, ...args) { const spec = PAGES[name](save(), ...args); spec.here = [name, ...args]; show(spec); }
 function act_(name) { ({ account: accountPage, settings: settingsPage, signin: () => signInPage() })[name](); }
 function doButton(b) {
-  if (b.go) { if (b.go[0] === "home") homePage(); else open(...b.go); } else if (b.play) startGame(...b.play); else if (b.act) act_(b.act);
+  if (b.go) { if (b.go[0] === "home") homePage(); else open(...b.go); } else if (b.play) startGame(...b.play); else if (b.game) startWords(...b.game); else if (b.act) act_(b.act);
 }
 function homePage(greet) { const spec = PAGES.home(save(), user, greet); spec.here = ["home"]; show(spec); backFn = null; }
 
@@ -182,7 +182,8 @@ function useProfile(n, fresh) {
 // keyboard focus stays on the whole grid; with the voice off it goes to each letter, for a screen reader.
 let G = null, drag = null, cells = [], gridEl = null, linesEl = null, leftEl = null, wordEls = [], ending = false;
 const SVG = "http://www.w3.org/2000/svg";
-function stopGame() { if (G) { G.pause(); G = null; persist(); } drag = null; ending = false; }
+let W = null, wp = null, wb = [];
+function stopGame() { W = null; if (G) { G.pause(); G = null; persist(); } drag = null; ending = false; }
 function startGame(level, n) {
   stopGame(); const g = new Game(level, n, { save: save(), sass: S.sass, places: S.places }), size = g.p.size;
   gridEl = el("div", { id: "grid", role: "application", tabindex: "0", "aria-label": "Letters, " + size + " by " + size + ". Arrow keys move, Space picks a letter." });
@@ -243,6 +244,40 @@ function gameKey(e) {   // a key in a puzzle; true if it was used
   return true;
 }
 
+// ---- A word or trivia game -----------------------------------------------------------------------
+function startWords(id, level) {
+  stopGame(); const w = new WordGame(id, level, { save: save(), sass: S.sass });
+  const inp_ = el("input", { type: "text", id: "guess", inputmode: "numeric", autocomplete: "off" }), go = () => { const t = inp_.value; inp_.value = ""; if (W) runWords(W.guess(t)); }; onEnter([inp_], go);
+  wp = { status: p_(""), prompt: p_("", "big"), lines: el("div", {}), list: el("div", { role: "group", "aria-label": "Answers" }), entry: el("div", {}, [el("label", { for: "guess", text: "Your guess" }), inp_, btn("Guess", go)]), input: inp_ }; wb = [];
+  page("words", w.title, [wp.status, wp.prompt, wp.lines, wp.list, wp.entry, el("div", { cls: "row" }, [btn("Repeat", () => runWords([{ say: W.tell() }]), "Key R"), w.hintable ? btn("Hint", () => runWords(W.hint()), "Key H") : null, btn("Leave the game", leaveWords, "Escape")])], null, leaveWords);
+  W = w; music(null); refreshWords(); runWords(W.intro());
+}
+function leaveWords() { const id = W && W.id; stopGame(); if (id) open("game", id); else open("games"); }
+function runWords(evs) {
+  if (!W) return; const w = W; for (const e of evs) if (e.sound) play(e.sound, e.pan);
+  if (w.over) { persist(); show(gameResult(save(), w, !!user)); return; }
+  refreshWords(); const t = evs.filter(e => e.say).map(e => e.say).join(" "); if (t) say(t, true, W.phase === "told" || W.entry ? "" : W.status());
+}
+function refreshWords() {
+  wp.status.textContent = W.status(); wp.prompt.textContent = W.prompt; wp.lines.textContent = ""; for (const l of W.lines) wp.lines.appendChild(p_(l));
+  const a = document.activeElement, had = a && a._b ? a._b.id : null; let focus = null;
+  if (wb.length !== W.buttons.length || wb.some((b, i) => b._b.id !== W.buttons[i].id || b._b.label !== W.buttons[i].label)) {
+    wp.list.textContent = ""; const many = W.buttons.some(b => b.toggle); wp.list.className = many ? "cards" : "";
+    wb = W.buttons.map(b => { const e = btn(b.label, () => { if (W) runWords(W.press(b.id)); }); e._b = b; if (!b.toggle && many) e.classList.add("whole"); wp.list.appendChild(e); return e; });
+    focus = wb.find(b => b._b.id === had) || wb[0];
+  }
+  wb.forEach((e, i) => { const b = e._b = W.buttons[i]; if (b.toggle) { e.setAttribute("aria-pressed", String(!!b.on)); e.classList.toggle("picked", !!b.on); } });
+  wp.entry.hidden = !W.entry; if (W.entry) focus = wp.input; if (focus && focus !== document.activeElement) focus.focus();
+}
+function wordKey(e) {   // a key in a word game; true if it was used
+  const k = e.key.toLowerCase(), m = { arrowdown: 1, arrowright: 1, arrowup: -1, arrowleft: -1 }[k];
+  if (m) { const l = [...document.querySelectorAll("#main button")].filter(b => b.offsetParent), i = l.indexOf(document.activeElement); l[(i + m + l.length) % l.length].focus(); return true; }
+  if (e.repeat) return false;
+  if (k === "r") runWords([{ say: W.tell() }]); else if (k === "h") runWords(W.hint()); else if (k === "c" && W.id === "clique") runWords(W.press("check")); else if (k === "n") runWords(W.press("next"));
+  else if (/^[1-9]$/.test(k)) { const b = W.buttons[k - 1]; if (b) runWords(W.press(b.id)); } else return false;
+  return true;
+}
+
 // ---- Account, settings, help ---------------------------------------------------------------------------
 function accountPage(note) {
   const kids = []; let text;
@@ -294,6 +329,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "F4") { e.preventDefault(); S.music = !S.music; persist(); refreshMusic(); say(S.music ? "Music on." : "Music off.", true); return; }
   if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
   if (pageId === "play" && G && gameKey(e)) e.preventDefault();
+  else if (pageId === "words" && W && wordKey(e)) e.preventDefault();
 });
 // Phone browsers only speak after the first touch or key, so the first one repeats the welcome.
 let firstTouch = true;

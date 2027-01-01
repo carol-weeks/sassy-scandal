@@ -4,7 +4,7 @@
 // "say" is a list of pieces: plain words, or { l: "CAT" } for letters read out one by one.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 var PER_LEVEL = 400;
 var LEVELS = {
   easy: { name: "Easy", size: 8, count: 6, min: 3, max: 6, dirs: [[0, 1], [1, 0]], how: "Words go across and down." },
@@ -116,17 +116,18 @@ function makePuzzle(level, n) {
 
 // ---- What is saved ----------------------------------------------------------------------------------------
 // done.easy[12] = { s: stars, t: best seconds }; now["easy 12"] = a puzzle that was started.
-function newSave() { return { done: { easy: {}, medium: {}, challenging: {} }, now: {}, last: null, found: 0, days: [] }; }
+function newSave() { return { done: { easy: {}, medium: {}, challenging: {} }, now: {}, last: null, found: 0, days: [], games: {}, seen: {}, lastGame: null }; }
 function fixSave(s) {
   var d = newSave(); if (!s || typeof s !== "object") return d;
-  for (var k in d) if (s[k] === undefined || s[k] === null && k !== "last") s[k] = d[k];
+  for (var k in d) if (s[k] === undefined || s[k] === null && k !== "last" && k !== "lastGame") s[k] = d[k];
   LEVEL_IDS.forEach(function (l) { if (!s.done[l]) s.done[l] = {}; });
   if (s.last && !(LEVELS[s.last[0]] && s.last[1] >= 1 && s.last[1] <= PER_LEVEL)) s.last = null;
   return s;
 }
 function doneCount(save, level) { return Object.keys(save.done[level]).length; }
 function starCount(save, level) { var n = 0; for (var k in save.done[level]) n += save.done[level][k].s; return n; }
-function totalStars(save) { return LEVEL_IDS.reduce(function (n, l) { return n + starCount(save, l); }, 0); }
+function totalStars(save) { return LEVEL_IDS.reduce(function (n, l) { return n + starCount(save, l); }, 0) + gameStars(save); }
+function gameStars(save) { var n = 0; for (var g in save.games) for (var l in save.games[g]) n += save.games[g][l].s; return n; }
 function nextPuzzle(save, level, after) { for (var i = 0; i < PER_LEVEL; i++) { var n = ((after || 0) + i) % PER_LEVEL + 1; if (!save.done[level][n]) return n; } return 0; }
 function dayKey(date) { var d = date || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function puzzleOfTheDay(date) { var k = dayKey(date), rng = makeRng(seedOf("day " + k)); return [LEVEL_IDS[Math.floor(rng() * 3)], 1 + Math.floor(rng() * PER_LEVEL)]; }

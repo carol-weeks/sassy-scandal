@@ -36,6 +36,11 @@ input[type=checkbox] { width: 1.4em; height: 1.4em; vertical-align: middle; }
 input[type=range] { width: 100%; }
 .pagetext { white-space: pre-wrap; line-height: 1.5; }
 #status { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; padding: 10px 16px; background: #f0dcf3; border-top: 2px solid #7a2a8f; max-height: 30vh; overflow: auto; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.cards button { margin: 0; padding: 14px 6px; text-align: center; overflow-wrap: anywhere; }
+.cards .whole { grid-column: 1 / -1; }
+button.picked { background: #ffb84d; text-decoration: underline; border-style: double; border-width: 5px; }
+[hidden] { display: none; }
 body.contrast { background: #000; color: #fff; }
 body.contrast button { background: #000; color: #ff0; border-color: #ff0; }
 body.contrast button:focus-visible { background: #ff0; color: #000; }
@@ -45,3 +50,4 @@ body.contrast button.cell { color: #fff; background: transparent; }
 body.contrast #grid line { stroke: #0a7f9c; opacity: 1; }
 body.contrast #grid line.pick { stroke: #a08c00; }
 body.contrast #grid:focus .cell.here, body.contrast button.cell:focus-visible { background: #ff0; color: #000; outline-color: #ff0; }
+body.contrast button.picked { background: #ff0; color: #000; }

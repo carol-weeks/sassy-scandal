@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Sassy Searches
-Comment=Word searches with attitude: 1,200 puzzles, from easy to medium to challenging. For blind and sighted players.
+Comment=Word searches with attitude: 1,200 puzzles, from easy to medium to challenging, and eight word and trivia games. For blind and sighted players.
 Exec=sassy-searches
 Icon=org.sona.SassySearches
 Terminal=false
 Categories=Game;LogicGame;
-Keywords=word search;words;puzzle;letters;find;accessible;blind;
+Keywords=word search;trivia;words;puzzle;letters;find;accessible;blind;

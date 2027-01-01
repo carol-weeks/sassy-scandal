@@ -17,9 +17,9 @@ const WWW = GLib.getenv("SASSY_SEARCHES_WWW") || GLib.build_filenamev([HERE, "..
 const SILENT = !!GLib.getenv("SASSY_SEARCHES_SILENT");   // tests: no speech, no sound
 const FAKE_SINK = !!GLib.getenv("SASSY_SEARCHES_FAKE_SINK");   // tests: the voices are made and played, but not to the speakers
 function readText(path) { const [, bytes] = GLib.file_get_contents(path); return new TextDecoder().decode(bytes); }
-const FILES = ["words.js", "engine.js", "pages.js", "sounds.js", "voice.js"];
+const FILES = ["words.js", "engine.js", "pages.js", "facts.js", "games.js", "sounds.js", "voice.js"];
 const NS = (0, eval)(FILES.map(f => readText(GLib.build_filenamev([WWW, f]))).join("\n;\n") +
-  "\n;({ VERSION, LEVELS, THEMES, PAGES, WELCOME, HELP_KEYS, newSave, fixSave, Game, sayText, resultSpec, totalStars, plural, SK, SassyVoice })");
+  "\n;({ VERSION, LEVELS, THEMES, PAGES, WELCOME, HELP_KEYS, newSave, fixSave, Game, sayText, resultSpec, WordGame, WORD_GAMES, gameResult, totalStars, plural, SK, SassyVoice })");
 
 // ---- Settings and players ---------------------------------------------------------------
 const CONFIG_DIR = GLib.build_filenamev([GLib.get_user_config_dir(), "sassy-searches"]);
@@ -166,7 +166,7 @@ class Win {
     if (!text || !text.length) return;
     const plain = typeof text === "string" ? text : NS.sayText(text);
     this.status.set_text(short || plain);
-    if (!this.settings.speech) { if (this.G) this.tellReader(plain); return; }
+    if (!this.settings.speech) { if (this.G || (this.W && !this.stay)) this.tellReader(plain); return; }
     this.speaker.say(text, urgent, this.settings.rate);
   }
   name(widget, name, desc) {
@@ -210,7 +210,7 @@ class Win {
     const colors = this.settings.contrast
       ? "window, scrolledwindow, viewport, box, label { background: #000; color: #fff; } button { background: #000; color: #ff0; border: 3px solid #ff0; } button:focus { background: #ff0; color: #000; } button label { background: transparent; color: inherit; }"
       : "window, viewport { background: #fbf4fb; } button { background: #ffffff; border: 2px solid #7a2a8f; border-radius: 14px; } button:focus { background: #ffe7a3; outline: 4px solid #1c71d8; } .status { background: #f0dcf3; }";
-    this.css.load_from_data(`* { font-size: ${size}px; } .title { font-size: ${size + 10}px; font-weight: bold; } button { padding: 10px; } .big { font-size: ${size + 4}px; font-weight: bold; } button.word { padding: 6px; } button.done { opacity: 0.75; } ${colors}`);
+    this.css.load_from_data(`* { font-size: ${size}px; } .title { font-size: ${size + 10}px; font-weight: bold; } button { padding: 10px; } .big { font-size: ${size + 4}px; font-weight: bold; } button.word { padding: 6px; } button.done { opacity: 0.75; } button.picked { background: ${this.settings.contrast ? "#ff0; color: #000" : "#ffb84d"}; } ${colors}`);
   }
   persist() { if (this.user) saveStore(this.store); }
   profile() { return this.user ? this.store.users[this.user] : null; }
@@ -239,7 +239,7 @@ class Win {
   open(name, ...args) { if (name === "home") this.homePage(); else this.show(NS.PAGES[name](this.save(), ...args), [name, ...args]); }
   job(name) { if (name === "account") this.accountPage(); else if (name === "settings") this.settingsPage(); else this.signInPage(); }
   doButton(b) {
-    if (b.go) this.open(...b.go); else if (b.play) this.startGame(...b.play); else if (b.act) this.job(b.act);
+    if (b.go) this.open(...b.go); else if (b.play) this.startGame(...b.play); else if (b.game) this.startWords(...b.game); else if (b.act) this.job(b.act);
   }
   homePage(greet) { this.show(NS.PAGES.home(this.save(), this.user, greet), ["home"]); this.backFn = null; }
   // ---- sign in
@@ -361,7 +361,50 @@ class Win {
     cr.selectFontFace("Sans", 0, 1); cr.setFontSize(s * 0.56);
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const t = G.p.grid[r][c], e = cr.textExtents(t), [x, y] = at(r, c), on = focus && hc && r === G.r && c === G.c; cr.setSourceRGB(...(on ? [0, 0, 0] : hc ? [1, 1, 1] : [0.16, 0.06, 0.2])); cr.moveTo(x - e.width / 2 - e.xBearing, y + s * 0.2); cr.showText(t); }
   }
-  stopGame() { const G = this.G; if (G) { G.pause(); this.G = null; } this.ending = false; this.drag = null; }
+  // ---- a word or trivia game
+  startWords(id, level) {
+    this.stopGame();
+    const W = new NS.WordGame(id, level, { save: this.save(), sass: this.settings.sass });
+    this.spots = [0, 1].map(() => { const w = new Gtk.DrawingArea({ can_focus: false, height_request: 1 }); w.get_accessible().set_role(Atk.Role.LABEL); return w; }); this.spot = 0;
+    this.wStatus = this.label(""); this.wPrompt = this.label("", "big"); this.wLines = this.label(""); this.wGrid = new Gtk.Grid({ row_spacing: 8, column_spacing: 8, column_homogeneous: true });
+    const [box, e] = this.entry("Your _guess:"); this.wEntry = e; this.wBox = new Gtk.Box({ spacing: 8 }); this.wBox.pack_start(box, true, true, 0);
+    const go = () => { const t = e.get_text(); e.set_text(""); if (this.W) this.runWords(this.W.guess(t)); }; e.connect("activate", go); this.wBox.pack_start(this.button("_Guess", go), false, false, 0);
+    const row = new Gtk.Box({ spacing: 8 });
+    for (const b of [this.button("_Repeat", () => this.runWords([{ say: this.W.tell() }]), "Key R"), W.hintable ? this.button("_Hint", () => this.runWords(this.W.hint()), "Key H") : null, this.button("_Leave the game", () => this.leaveWords(), "Escape")]) if (b) row.pack_start(b, false, false, 0);
+    this.page("words", W.title, [this.wStatus, this.wPrompt, this.wLines, ...this.spots, this.wGrid, this.wBox, row]);
+    this.backFn = () => this.leaveWords(); this.W = W; this.wBtns = []; this.audio.music(null); this.refreshWords(); this.runWords(W.intro());
+  }
+  leaveWords() { const id = this.W ? this.W.id : null; this.stopGame(); if (id) this.open("game", id); else this.open("games"); }
+  runWords(evs) {
+    const W = this.W; if (!W) return; let first = true;
+    if (W.over) { for (const e of evs) if (e.sound) this.audio.play(e.sound); this.persist(); this.show(NS.gameResult(this.save(), W, !!this.user), ["result"]); return; }
+    this.refreshWords(); const f = this.win.get_focus(); this.stay = !!(f && f._b && f._b.toggle) || f === this.wEntry && !W.lines.length;
+    for (const e of evs) { if (e.sound) this.audio.play(e.sound, e.pan); if (e.say) { this.say(e.say, first); first = false; } }
+  }
+  refreshWords() {
+    const W = this.W; this.wStatus.set_text(W.status()); this.wPrompt.set_text(W.prompt); this.wLines.set_text(W.lines.join("\n")); this.wLines.set_visible(W.lines.length > 0);
+    const old = this.wBtns, f = this.win.get_focus(), had = f && f._b ? f._b.id : null; let focus = null;
+    if (old.length === W.buttons.length && old.every((w, i) => w._b.id === W.buttons[i].id && w._b.label === W.buttons[i].label)) old.forEach((w, i) => { w._b = W.buttons[i]; this.paintCard(w); });
+    else {
+      for (const w of old) this.wGrid.remove(w); const many = W.buttons.some(b => b.toggle), cols = many ? W.size : 1;
+      this.wBtns = W.buttons.map((b, i) => {
+        const w = b.toggle ? new Gtk.ToggleButton({ hexpand: true, height_request: 50 }) : new Gtk.Button({ hexpand: true }), l = new Gtk.Label({ label: b.label, wrap: true }); w.add(l); w._text = l; w._b = b; this.name(w, b.label); this.paintCard(w);
+        w.connect("clicked", () => { if (this.W && !this.painting) this.runWords(this.W.press(w._b.id)); });
+        this.wGrid.attach(w, b.toggle ? i % cols : 0, b.toggle ? Math.floor(i / cols) : 100, b.toggle ? 1 : cols, 1); if (!many) this.wGrid.child_set_property(w, "top-attach", i); return w;
+      });
+      this.wGrid.show_all(); focus = this.wBtns.find(w => w._b.id === had) || this.wBtns[0];
+    }
+    this.wBox.set_visible(W.entry); if (W.entry) focus = this.wEntry;
+    if (focus && focus !== this.win.get_focus()) { this.quiet = true; focus.grab_focus(); this.quiet = false; }
+  }
+  paintCard(w) { if (!w._b.toggle) return; this.painting = true; w.set_active(!!w._b.on); this.painting = false; const c = w.get_style_context(); if (w._b.on) c.add_class("picked"); else c.remove_class("picked"); w._text.set_text(w._b.label + (w._b.on ? " (picked)" : "")); }
+  wordKey(name) {   // a key in a word game; true if it was used
+    const W = this.W, k = name.replace(/^KP_/, "").toLowerCase(); if (this.win.get_focus() === this.wEntry) return false;
+    if (k === "r") this.runWords([{ say: W.tell() }]); else if (k === "h") this.runWords(W.hint()); else if (k === "c" && W.id === "clique") this.runWords(W.press("check")); else if (k === "n") this.runWords(W.press("next"));
+    else if (/^[1-9]$/.test(k)) { const b = W.buttons[k - 1]; if (b) this.runWords(W.press(b.id)); } else return false;
+    return true;
+  }
+  stopGame() { this.W = null; const G = this.G; if (G) { G.pause(); this.G = null; } this.ending = false; this.drag = null; }
   resultPage(G) { this.persist(); this.show(NS.resultSpec(this.save(), G, !!this.user), ["result"]); }
   leaveGame() { const G = this.G; this.stopGame(); this.open("level", G.level); }
   keysHelp() { this.toGrid(); this.say(NS.HELP_KEYS.join(" "), true, "Reading the keys. Press Escape to leave the puzzle, or any other key to go on."); }
@@ -434,6 +477,7 @@ class Win {
       return true;
     }
     if (this.win.get_focus() instanceof Gtk.Entry) return false;
+    if (this.pageId === "words" && this.W && !(ev.get_state()[1] & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK))) return this.wordKey(name);
     if (this.pageId === "play" && this.G) {
       const state = ev.get_state()[1]; if (state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK)) return false;
       return this.key(name, !!(state & Gdk.ModifierType.SHIFT_MASK));
@@ -470,6 +514,19 @@ function selfTest(w) {
         const last = ws[ws.length - 1]; w.wordButtons.find(b => b._w === last).grab_focus(); for (let i = 0; i < 3; i++) w.run(G.hint(last)); if (!G.over) fail("not over"); settle();
         w.resultPage(G); settle(); if (w.save().done[l][7].s !== 1 && l !== "easy") { if (w.save().done[l][7].s !== 2) fail("stars"); } if (l === "easy") shot("result"); n++;
       }
+      for (const g of NS.WORD_GAMES) for (const l of ["easy", "medium", "challenging"]) {
+        w.startWords(g.id, l); settle(); const W = w.W; let snapped = 0;
+        for (let i = 0; !W.over; i++) {
+          if (i > 300) fail("game never ends " + g.id); if (w.wBtns.length !== W.buttons.length) fail("buttons " + g.id); if (i === 1 || (g.id === "clique" && i === 2)) { if (l === "medium") shot("g_" + g.id); }
+          if (W.entry) { if (w.win.get_focus() !== w.wEntry) fail("number field has no focus"); w.wEntry.set_text(String(i % 2 ? W.card.n : 1)); w.wEntry.activate(); }
+          else if (g.id === "clique" && W.phase !== "told") { const q = W.groups.find(x => !x.done); for (const c of q.words) { const b = w.wBtns.find(x => x._b.id === "w" + c); b.grab_focus(); b.clicked(); if (!w.wBtns.find(x => x._b.id === "w" + c).get_active()) fail("card not picked"); } if (l === "medium" && !snapped++) shot("g_clique"); w.wordKey("c"); }
+          else if (W.phase === "told") { const f = w.win.get_focus(); if (!f || !f._b || f._b.id !== "next") fail("Next has no focus in " + g.id); if (i % 2) f.clicked(); else w.wordKey("n"); }
+          else if (g.id === "first") { const k = W.buttons.findIndex(b => b.e === W.order[W.put.length]); if (i % 2) w.wordKey(String(k + 1)); else w.wBtns[k].clicked(); }
+          else w.wordKey("1"); settle();
+        }
+        if (w.pageId !== "result") fail("no result"); if (g.id === "fib" && l === "easy") shot("g_result"); n++;
+      }
+      w.settings.speech = false; w.startWords("saying", "medium"); w.wordKey("2"); if (!focusName().includes(" means ")) fail("reader in word games: " + focusName()); w.settings.speech = true; w.leaveWords(); if (w.pageId !== "game") fail("leave words");
       w.startGame("easy", 9); const v = w.G.left()[0]; w.run(w.G.choose(v.r, v.c, v.r + v.dr * (v.w.length - 1), v.c + v.dc * (v.w.length - 1))); w.leaveGame(); if (w.pageId !== "level") fail("leave"); w.startGame("easy", 9); if (!w.G.again) fail("started puzzle not kept"); w.leaveGame();
     } else {
       w.accountPage(); w.settingsPage(); shot("settings"); w.helpPage(); w.newPlayerPage(true); w.signInPage(); shot("signin");

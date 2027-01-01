@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Builds and plays every one of the 1,200 puzzles: node tests/test_puzzles.js
 const fs = require("fs"), path = require("path"), assert = require("assert"), crypto = require("crypto");
-const src = ["words.js", "engine.js", "pages.js"].filter(f => fs.existsSync(path.join(__dirname, "../www", f))).map(f => fs.readFileSync(path.join(__dirname, "../www", f), "utf8").replace('"use strict";', "")).join("\n");
+const src = ["words.js", "engine.js", "pages.js", "facts.js", "games.js"].filter(f => fs.existsSync(path.join(__dirname, "../www", f))).map(f => fs.readFileSync(path.join(__dirname, "../www", f), "utf8").replace('"use strict";', "")).join("\n");
 (0, eval)(src);
 assert.equal(THEMES.length, 100); assert.equal(new Set(THEMES.map(t => t.title)).size, 100);
 const hash = crypto.createHash("sha256"), grids = new Set(), lists = new Set(); let slow = 0;
@@ -41,7 +41,7 @@ for (const lev of LEVEL_IDS) {
 if (typeof PAGES !== "undefined") {
   const s = newSave(); s.done.easy[1] = { s: 3, t: 61 }; s.now["medium 3"] = { found: ["X"], hints: 0, secs: 4 }; s.last = ["medium", 3];
   const seen = new Set(), todo = [["home"], ["help"]];
-  while (todo.length) { const g = todo.pop(), k = JSON.stringify(g); if (seen.has(k)) continue; seen.add(k); const p = PAGES[g[0]](s, ...g.slice(1)); assert(p.title && p.say && p.buttons.length, k); assert(!/undefined|NaN|\[object/.test(JSON.stringify(p)), k); for (const b of p.buttons) { assert(b.label); if (b.go) todo.push(b.go); if (b.play) assert(LEVELS[b.play[0]] && b.play[1] >= 1 && b.play[1] <= 400, k); } if (p.back) todo.push(p.back); }
+  while (todo.length) { const g = todo.pop(), k = JSON.stringify(g); if (seen.has(k)) continue; seen.add(k); const p = PAGES[g[0]](s, ...g.slice(1)); assert(p.title && p.say && p.buttons.length, k); assert(!/undefined|NaN|\[object/.test(JSON.stringify(p)), k); for (const b of p.buttons) { assert(b.label); if (b.go) todo.push(b.go); if (b.game) assert(WORD_GAME[b.game[0]] && LEVELS[b.game[1]]); if (b.play) assert(LEVELS[b.play[0]] && b.play[1] >= 1 && b.play[1] <= 400, k); } if (p.back) todo.push(p.back); }
   console.log(seen.size, "pages open");
 }
 const h = hash.digest("hex").slice(0, 16), file = path.join(__dirname, "puzzles.hash");

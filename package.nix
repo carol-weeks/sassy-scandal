@@ -13,7 +13,7 @@ let
   joeConfig = fetchurl { url = "${voices}/joe/medium/en_US-joe-medium.onnx.json"; hash = "sha256-m5GmUgkP+opJ42Vpr6msyOrSs6IqlQ6ObKEZFPPoXVY="; };
 in stdenv.mkDerivation {
   pname = "sassy-searches";
-  version = "1.0.0";
+  version = "1.1.0";
   # The Windows and Android build folders are large and not needed here.
   src = lib.cleanSourceWith {
     src = lib.cleanSource ./.;
@@ -26,7 +26,7 @@ in stdenv.mkDerivation {
     runHook preInstall
     d=$out/share/sassy-searches
     mkdir -p $d/www $d/linux $d/voices $out/bin $out/libexec
-    cp www/words.js www/engine.js www/pages.js www/sounds.js www/voice.js $d/www/
+    cp www/words.js www/engine.js www/pages.js www/facts.js www/games.js www/sounds.js www/voice.js $d/www/
     cp -r www/letters $d/www/
     cp linux/main.js linux/makesounds.js linux/voice_helper.py $d/linux/
     cp LICENSE VOICES.md $d/
@@ -58,7 +58,7 @@ in stdenv.mkDerivation {
     $out/libexec/sassy-searches-voices --check $out/share/sassy-searches/voices/kristin.onnx $out/share/sassy-searches/voices/joe.onnx
   '';
   meta = {
-    description = "Sassy Searches: 1,200 word searches, from easy to challenging, for blind and sighted players";
+    description = "Sassy Searches: 1,200 word searches and eight word and trivia games, for blind and sighted players";
     license = lib.licenses.agpl3Plus;
     mainProgram = "sassy-searches";
     platforms = lib.platforms.linux;

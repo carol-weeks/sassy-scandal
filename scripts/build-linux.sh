@@ -70,7 +70,7 @@ D=$DATA/sassy-searches-program
 say "Installing into $D."
 rm -rf "$D.new"
 mkdir -p "$D.new/www" "$D.new/linux" "$BIN" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
-cp "$SRC"/www/{words,engine,pages,sounds,voice}.js "$D.new/www/"
+cp "$SRC"/www/{words,engine,pages,facts,games,sounds,voice}.js "$D.new/www/"
 cp -r "$SRC"/www/letters "$D.new/www/"
 cp "$SRC"/linux/main.js "$SRC"/linux/makesounds.js "$SRC"/linux/voice_helper.py "$D.new/linux/"
 cp "$SRC/LICENSE" "$SRC/VOICES.md" "$D.new/"

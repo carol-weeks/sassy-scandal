@@ -9,6 +9,7 @@ Word searches with attitude, for blind and sighted players.
 - **With your ears**: every letter is spoken as you move. Type a letter to jump to it. Hear a whole row, column or slanting line, forwards or backwards, or all the letters around you.
 - **With your eyes**: drag across a word, or click its first and last letter. Found words get a color and are crossed out. High contrast and large text are in Settings.
 - **With a screen reader or braille**: turn the app's voice off with F2, and every letter and message goes to your screen reader.
+- **Eight word and trivia games**, each on three levels, with no clock and a fact after every answer: Break Up the Clique (find the hidden groups), Spot the Fib, Clue by Clue, What Came First (history in order), Close, Honey (guess the number), Passport Words (where words come from), Say What? (old sayings) and Put Your Points on It (trivia). All questions were written for this app.
 - **Three hints for each word**: where it starts, which way it goes, and the word itself.
 - **Sassy comments** when you find a word, miss one or finish. You can turn them off.
 - **Puzzle of the day**, stars, best times, and puzzles that wait for you where you stopped.
@@ -43,9 +44,9 @@ Downloads are on the releases page.
 
 ## Tests
 
-`node tests/test_puzzles.js` builds and plays all 1,200 puzzles and opens every page. `electron tests/web_smoke.js` checks the web app.
+`node tests/test_puzzles.js` builds and plays all 1,200 puzzles and opens every page. `node tests/test_games.js` plays the word and trivia games. `electron tests/web_smoke.js` checks the web app.
 
-`www/words.js` holds the topics, and `www/engine.js` makes the puzzles from them, always the same way on every device. Sounds are 24-bit, 48,000 Hz stereo, made by `www/sounds.js`. `VOICES.md` lists the voices and the other free parts.
+In the games: 1 to 9 choose an answer, R repeats, N goes on, C checks a group, H hints. `www/facts.js` holds the questions. `www/words.js` holds the topics, and `www/engine.js` makes the puzzles from them, always the same way on every device. Sounds are 24-bit, 48,000 Hz stereo, made by `www/sounds.js`. `VOICES.md` lists the voices and the other free parts.
 
 ## License
 
