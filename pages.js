@@ -3,7 +3,7 @@
 // { title, lines, buttons: [{ label, desc, go: [page, ...], play: [level, number], act }], say, back }
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-var WELCOME = "Word searches with attitude, for blind and sighted players. 1,200 puzzles: 400 easy, 400 medium and 400 challenging.";
+var WELCOME = "Word searches with attitude, for blind and sighted players. 1,200 puzzles: 400 easy, 400 medium and 400 challenging. And eight word and trivia games.";
 var HELP_KEYS = [
   "Arrow keys: move one letter and hear it.",
   "Space or Enter: press on the first letter of a word, then go to the last letter and press again. Either end can be first.",
@@ -24,10 +24,11 @@ var PAGES = {
     var b = [], day = puzzleOfTheDay(), last = save.last, today = save.days.indexOf(dayKey()) >= 0;
     if (last && save.now[last[0] + " " + last[1]]) b.push({ label: "Keep going: " + LEVELS[last[0]].name + " " + last[1] + ", " + THEMES[topicOf(last[0], last[1])].title, desc: save.now[last[0] + " " + last[1]].found.length + " of " + LEVELS[last[0]].count + " words found", play: last });
     LEVEL_IDS.forEach(function (l) { b.push({ label: LEVELS[l].name, desc: doneCount(save, l) + " of " + PER_LEVEL + " puzzles done", go: ["level", l] }); });
+    b.push({ label: "Word and trivia games", desc: "Eight games with a fact after every answer", go: ["games"] });
     b.push({ label: "Puzzle of the day", desc: today ? "Done for today" : LEVELS[day[0]].name + ", " + THEMES[topicOf(day[0], day[1])].title, play: day });
     b.push({ label: "Choose by topic", desc: "100 topics, from A to Z", go: ["topics"] }, { label: "My scores", go: ["scores"] }, { label: "How to play", go: ["help"] }, { label: "Settings", act: "settings" }, { label: "Sign in and save progress", act: "account" }, { label: user ? "Sign out" : "Back to the start", act: "signin" });
     var hi = (greet ? greet + " " : "") + SASS.hello[Math.floor(Math.random() * SASS.hello.length)];
-    return { title: "Sassy Searches" + (user ? ": " + user : ""), lines: [hi, "You have " + plural(totalStars(save), "star") + "."], buttons: b, say: hi + " You have " + plural(totalStars(save), "star") + ". Choose Easy, Medium or Challenging.", music: "strut" };
+    return { title: "Sassy Searches" + (user ? ": " + user : ""), lines: [hi, "You have " + plural(totalStars(save), "star") + "."], buttons: b, say: hi + " You have " + plural(totalStars(save), "star") + ". Choose Easy, Medium or Challenging word searches, or Word and trivia games.", music: "strut" };
   },
   level: function (save, l) {
     var L = LEVELS[l], n = nextPuzzle(save, l), b = [], t = L.how + " Each puzzle has " + L.count + " words in " + L.size + " rows and " + L.size + " columns. You have done " + doneCount(save, l) + " of " + PER_LEVEL + ".";
@@ -58,13 +59,13 @@ var PAGES = {
   },
   scores: function (save) {
     var lines = LEVEL_IDS.map(function (l) { return LEVELS[l].name + ": " + doneCount(save, l) + " of " + PER_LEVEL + " puzzles done, " + plural(starCount(save, l), "star") + "."; });
-    lines.push("Words found: " + save.found + ".", "Puzzles of the day: " + save.days.length + ".", "Three stars for a puzzle with no hints, two stars with up to three hints, one star with more.");
+    lines.push("Words found: " + save.found + ".", "Puzzles of the day: " + save.days.length + ".", "Word and trivia games: " + gameStars(save) + " of 72 stars.", "Three stars for a puzzle with no hints, two stars with up to three hints, one star with more.");
     return { title: "My scores", lines: lines, buttons: [{ label: "Back", go: ["home"] }], say: lines.join(" "), back: ["home"], music: "strut" };
   },
   help: function (save, start) {
     var lines = ["Every puzzle is a square full of letters. Words on one topic are hiding in it. Find them all.", { head: "With your eyes" }, "Drag from the first letter of a word to the last one with a finger or the mouse. Or click the first letter, and then the last one.",
       { head: "With your ears and the keyboard" }].concat(HELP_KEYS, [{ head: "With a phone screen reader" }, "Swipe through the letters. Double tap the first letter of a word, and then the last one. The buttons under the letters read whole lines to you.",
-      { head: "Who talks" }, "The app reads everything with its own voice. If you would rather hear your screen reader, or read in braille, press F2 to turn the app's voice off. Then your screen reader gets every letter and every message.",
+      { head: "The word and trivia games" }, "Tab or the arrow keys move through the answers, and Enter chooses. The numbers 1 to 9 choose an answer too. R repeats everything, N goes on, C checks a group, and H gives a hint in Break Up the Clique. Nothing is timed.", { head: "Who talks" }, "The app reads everything with its own voice. If you would rather hear your screen reader, or read in braille, press F2 to turn the app's voice off. Then your screen reader gets every letter and every message.",
       { head: "Hints" }, "The first hint tells you where a word starts, the second which way it goes, and the third gives you the word. Without hints you earn three stars.",
       { head: "Keys that work everywhere" }, "Escape goes back. F1 help, F2 the app's voice, F3 sounds, F4 music.",
       "Copyright 2026 Carol and Josh, jhdrummer3. Free software: GNU Affero General Public License, version 3 or later. Version " + VERSION + "."]);

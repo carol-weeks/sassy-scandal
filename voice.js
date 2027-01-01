@@ -8,7 +8,11 @@
 var SassyVoice = (function () {
 var VOICES = { kristin: "Kristin, a woman", joe: "Joe, a man" };
 var NOT_AN_END = /(?:^|[\s("'])(?:Mr|Mrs|Ms|Dr|St|Rev|Col|Gen|Capt|Lieut|Lt|No|vs|[A-Z])\.$/;
-function people(t) { return t.replace(/1,200/g, "twelve hundred").replace(/--+/g, ", ").replace(/[*_]/g, ""); }
+// 1877 is eighteen seventy-seven. Other numbers stay as they are.
+var ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = ",,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety".split(",");
+function two(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : ""); }
+function year(y) { var n = parseInt(y, 10), a = Math.floor(n / 100), b = n % 100; if (n >= 2000 && n < 2010) return "two thousand" + (b ? " " + two(b) : ""); return two(a) + (b === 0 ? " hundred" : b < 10 ? " oh " + two(b) : " " + two(b)); }
+function people(t) { return t.replace(/\b(1[1-9]\d\d|20\d\d)(s?)\b(?! (?:is|points?)\b)/g, function (_m, y, s) { var w = year(y); return s ? (/y$/.test(w) ? w.slice(0, -1) + "ies" : w + "s") : w; }).replace(/1,200/g, "twelve hundred").replace(/--+/g, ", ").replace(/[*_]/g, ""); }
 // Voices can babble when a very short piece ends with a period or with nothing. An exclamation point
 // cures it, and sounds just as calm.
 function tidy(t) {
