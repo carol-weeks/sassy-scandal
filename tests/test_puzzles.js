@@ -34,6 +34,8 @@ for (const lev of LEVEL_IDS) {
   }
   assert.equal(count, 800); console.log(L.name, count, "puzzles, directions", JSON.stringify(dirs));
 }
+// The puzzle of the day is always easy, and not the same one every day.
+{ const all = new Set(); for (let d = 0; d < 366; d++) { const [l, n] = puzzleOfTheDay(new Date(2027, 0, 1 + d, 12)); assert.equal(l, "easy"); assert(n >= 1 && n <= 800); all.add(n); } assert(all.size > 250, "days " + all.size); }
 // Coming back to a started puzzle, jumping, edges, sloppy fingers.
 { const s = newSave(), G = new Game("easy", 1, { save: s, sass: true }), w = G.p.words[0]; G.choose(w.r, w.c, w.r + w.dr * (w.w.length - 1), w.c + w.dc * (w.w.length - 1)); G.pause();
   const H = new Game("easy", 1, { save: fixSave(JSON.parse(JSON.stringify(s))), sass: true }); assert(H.again && H.found[w.w] && H.left().length === 5); assert(sayText(H.intro()[0].say).includes("Welcome back"));

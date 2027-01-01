@@ -13,7 +13,7 @@ Word searches with attitude, for blind and sighted players.
 - **Nine word and trivia games**, each with 800 numbered puzzles on each of four levels (easy, medium, hard and challenging), and every puzzle has its own theme, with no clock: Matching Cards (flip two cards to find the same word twice), and eight with a fact after every answer: Break Up the Clique (find the hidden groups), Spot the Fib, Clue by Clue, What Came First (history in order), Close, Honey (guess the number), Passport Words (where words come from), Say What? (old sayings) and Put Your Points on It (trivia). All questions were written for this app. The same question can come back in another puzzle, in different company.
 - **Three hints for each word**: where it starts, which way it goes, and the word itself.
 - **Sassy comments** when you find a word, miss one or finish. You can turn them off.
-- **Puzzle of the day**, stars, best times, and puzzles that wait for you where you stopped.
+- **Puzzle of the day**, always an easy one, stars, best times, and puzzles that wait for you where you stopped.
 - **Natural voices**: two Piper voices, Kristin and Joe, on Linux, Windows and Android, without the internet. The web page uses recorded letters and the voice of the device.
 - **Sign in and save progress**, on the first page or from Settings, with several players and optional passwords. Everything stays on your own device.
 
